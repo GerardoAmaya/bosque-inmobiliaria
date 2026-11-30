@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useId, useRef, useState, type Keyboar
 import { useExperience } from '@/lib/store';
 import { useI18n } from '@/i18n/client';
 import { MODELS, UNIT_BY_ID } from '@/lib/inventory';
-import { LogoMark } from '@/components/ui/Logo';
+import { AiMark } from '@/components/ui/AiMark';
 import styles from './Advisor.module.css';
 
 type ErrorCode = 'unavailable' | 'rate_limited' | 'invalid' | 'network';
@@ -399,7 +399,7 @@ export function Advisor() {
     return (
       <button ref={launcherRef} type="button" className={styles.launcher} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-expanded={false}>
         <span className={styles.ring} aria-hidden="true">
-          <LogoMark size={22} />
+          <AiMark size={22} />
         </span>
         {ta.launcher}
       </button>
@@ -412,7 +412,7 @@ export function Advisor() {
     <section className={`glass ${styles.panel}`} role="dialog" aria-modal="false" aria-labelledby={titleId}>
       <header className={styles.header}>
         <span className={`${styles.ring} ${styles.ringSmall}`} aria-hidden="true">
-          <LogoMark size={20} />
+          <AiMark size={19} />
         </span>
         <div className={styles.headerText}>
           <span className="eyebrow">{ta.eyebrow}</span>

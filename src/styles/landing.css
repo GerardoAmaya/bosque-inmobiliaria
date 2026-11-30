@@ -517,7 +517,7 @@ html.lenis body { height: auto; }
 .marquee__dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--blossom); flex: none; }
 
 /* ── 3 · Disponibilidad (plano 3D) ── */
-.plan { position: relative; height: 220svh; }
+.plan { position: relative; height: 290svh; } /* 220 + 70 de pausa al final (HOLD en Availability.tsx) */
 .plan__sticky { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; }
 .plan__view { position: absolute; inset: 0; touch-action: pan-y; }
 .plan__labels { position: absolute; inset: 0; pointer-events: none; }
@@ -587,7 +587,7 @@ html.lenis body { height: auto; }
   .plan__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 }
 @media (min-width: 1024px) {
-  .plan { height: 240svh; }
+  .plan { height: 310svh; }
   .plan__ui { justify-content: center; gap: 1.6rem; padding-top: 4.5rem; padding-bottom: 2rem; }
   .plan__ui > * { max-width: 25rem; }
   .plan__ui > .plan__head { max-width: 31rem; }

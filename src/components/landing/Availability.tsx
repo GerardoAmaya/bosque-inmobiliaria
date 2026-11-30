@@ -15,6 +15,9 @@ import { runtime } from './three/runtime';
 import { SitePlanScene } from './three/SitePlanScene';
 import { Stage3D } from './three/Stage3D';
 
+/** Pausa al final de la sección fija, en altos de ventana (debe coincidir con el CSS de .plan). */
+const HOLD = 0.7;
+
 export function Availability() {
   const openUnit = useExperience((s) => s.openUnit);
   const modelFilter = useLanding((s) => s.lotModel);
@@ -40,7 +43,7 @@ export function Availability() {
   }, [modelFilter]);
   const unit = sel ? (UNIT_BY_ID.get(sel) ?? null) : null;
 
-  // Progreso de la sección fija (0 al fijarse, 1 al soltarse).
+  // Progreso de la sección fija (0 al fijarse, 1 cuando las casas terminan de levantarse).
   useEffect(() => {
     const el = section.current;
     if (!el) return;
@@ -48,7 +51,10 @@ export function Availability() {
     const update = () => {
       raf = 0;
       const r = el.getBoundingClientRect();
-      const span = Math.max(1, r.height - window.innerHeight);
+      // Al terminar de levantarse las casas, la sección se queda quieta este tramo antes de soltar
+      // (como en Proceso), para alcanzar a ver el plano completo. El CSS suma este alto a .plan.
+      const hold = window.innerHeight * HOLD;
+      const span = Math.max(1, r.height - window.innerHeight - hold);
       runtime.siteplan.progress = Math.min(1, Math.max(0, -r.top / span));
     };
     const on = () => {

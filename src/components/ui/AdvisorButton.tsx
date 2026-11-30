@@ -1,10 +1,11 @@
 'use client';
 // Botón del asesor en el encabezado, solo en teléfonos (vertical u horizontal): ahí reemplaza al
 // lanzador flotante, que tapaba la lista de modelos de la portada y la hoja del visor. En
-// tabletas y escritorio queda oculto (mobile.css) y sigue el lanzador flotante.
+// tabletas y escritorio queda oculto (mobile.css) y sigue el lanzador flotante. Dice "IA" / "AI"
+// junto a la marca del asesor (globo con destello).
 import { useI18n } from '@/i18n/client';
 import { useExperience } from '@/lib/store';
-import { LogoMark } from './Logo';
+import { AiMark } from './AiMark';
 
 export function AdvisorButton() {
   const { t } = useI18n();
@@ -20,7 +21,10 @@ export function AdvisorButton() {
       aria-label={t.advisor.launcher}
       title={t.advisor.launcher}
     >
-      <LogoMark size={20} />
+      <AiMark size={20} />
+      <span className="topbar-advisor__label" aria-hidden>
+        {t.advisor.short}
+      </span>
     </button>
   );
 }

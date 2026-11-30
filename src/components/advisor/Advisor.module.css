@@ -38,8 +38,9 @@
   background: var(--ink-800);
   border: 1px solid var(--line);
 }
-/* Botón de la flor: un punto de maquilishuat que "respira" mientras el asesor espera */
-.ring::after {
+/* (El destello de la marca IA ya trae el acento: sin el punto extra.) */
+.ring::after { display: none; }
+.ringLegacyDot::after {
   content: '';
   position: absolute;
   top: -3px;

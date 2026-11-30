@@ -377,6 +377,8 @@ const es = {
 
   advisor: {
     launcher: 'Asesor IA',
+    /** Rótulo corto del botón del asesor en el encabezado (teléfonos). */
+    short: 'IA',
     eyebrow: 'Bosque Alto',
     title: 'Asesor IA',
     reset: 'Nueva conversación',

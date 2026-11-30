@@ -5,7 +5,7 @@
 // siguiente sube girando. En el Maquilishuat, el hover levanta la planta alta.
 import { PerspectiveCamera } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { MODEL_ORDER, type ModelId } from '@/lib/inventory';
 import { useLanding } from '../landing-store';
@@ -35,8 +35,10 @@ const ELEVATION = THREE.MathUtils.degToRad(33);
 const FIT: Record<ModelId, number> = { olivo: 0.8, ceiba: 1, maquilishuat: 1 };
 const FOV = 26;
 
-function House({ id }: { id: ModelId }) {
+function House({ id, onReady }: { id: ModelId; onReady: (id: ModelId) => void }) {
   const m = useMaquette(id);
+  // Cargada (pasó el Suspense): avisa para que se pida la siguiente maqueta.
+  useEffect(() => onReady(id), [id, onReady]);
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
@@ -105,6 +107,18 @@ function Ticks() {
 export function TurntableScene() {
   const current = useLanding((s) => s.model);
   const lifted = useLanding((s) => s.lifted);
+  // Las maquetas se piden una por una (la elegida primero): pedir las tres a la vez saturaba las
+  // conexiones lentas del celular y retrasaba la casa que el usuario sí quería abrir.
+  const [ready, setReady] = useState<ModelId[]>([]);
+  const onReady = useCallback((id: ModelId) => setReady((r) => (r.includes(id) ? r : [...r, id])), []);
+  const mounted = useMemo(() => {
+    const chain: ModelId[] = [];
+    for (const id of [current, ...MODEL_ORDER.filter((m) => m !== current)]) {
+      chain.push(id);
+      if (!ready.includes(id)) break;
+    }
+    return MODEL_ORDER.filter((id) => ready.includes(id) || chain.includes(id));
+  }, [current, ready]);
   const reduce = useMemo(() => prefersReducedMotion(), []);
   const cam = useRef<THREE.PerspectiveCamera>(null);
   const platter = useRef<THREE.Group>(null);
@@ -244,9 +258,9 @@ export function TurntableScene() {
         </mesh>
         <Ticks />
       </group>
-      {MODEL_ORDER.map((id) => (
+      {mounted.map((id) => (
         <Suspense key={id} fallback={null}>
-          <House id={id} />
+          <House id={id} onReady={onReady} />
         </Suspense>
       ))}
     </>

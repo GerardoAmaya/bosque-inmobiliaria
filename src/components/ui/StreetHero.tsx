@@ -7,7 +7,7 @@
 // Sin video (falta, falla o movimiento reducido) se muestra la foto fija con los mismos puntos.
 import '@/styles/hero.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { clipOk, COMPACT_HERO, houseClip, preloadClip, videoSources } from '@/components/scene/clips';
+import { clipMissing, clipReadyToPlay, COMPACT_HERO, houseClip, preloadClip, videoSources, waitForClip } from '@/components/scene/clips';
 import { useI18n } from '@/i18n/client';
 import { MODELS, type ModelId, unitsOfModel } from '@/lib/inventory';
 import { type RenderTime, renderTime, useExperience } from '@/lib/store';
@@ -541,20 +541,42 @@ export function StreetHero() {
     if (el && !reduce && cinemaPhase === 'playing' && !cinemaClip && cinemaModel) zoomTowards(el, current.current[cinemaModel]);
   }, [cinemaPhase, cinemaClip, cinemaModel, reduce]);
 
+  // Entrada pendiente: el vuelo aún se descarga (anillo de avance en el punto de la casa).
+  const pending = useRef<{ model: ModelId; cancel: () => void } | null>(null);
+  useEffect(() => () => pending.current?.cancel(), []);
+
   const enter = (model: ModelId, e: React.MouseEvent) => {
-    if (useExperience.getState().isTransitioning()) return;
+    if (useExperience.getState().isTransitioning() || pending.current) return;
+    const at = { x: e.clientX, y: e.clientY };
     const src = houseClip(model, time);
     // El velo cinematográfico funde el vuelo a la casa sobre la portada y hace el relevo a la
-    // maqueta. Si el video no existe (o no arranca a tiempo) la entrada sigue sin él.
-    // Solo se usa el video si ya se confirmó que existe: nunca se espera con la portada quieta.
-    const clip = !reduce && clipOk(src) ? src : null;
-    if (clip) preloadClip(clip, 'auto');
+    // maqueta. El vuelo se reproduce solo si ya se puede de corrido: si aún se descarga (red lenta,
+    // primera vez), el punto muestra el avance y la entrada arranca en cuanto alcanza; si tarda
+    // más de 4 s o no existe, la entrada sigue sin video (suave). Nunca un video a tirones.
+    if (reduce || clipMissing(src)) return go(model, null, at);
+    if (clipReadyToPlay(src)) return go(model, src, at);
+    const btn = spotEls.current[model];
+    btn?.classList.add('is-loading');
+    btn?.setAttribute('aria-busy', 'true');
+    const w = waitForClip(src, (p) => btn?.style.setProperty('--p', p.toFixed(3)), 4000);
+    pending.current = { model, cancel: w.cancel };
+    void w.promise.then((ok) => {
+      pending.current = null;
+      btn?.classList.remove('is-loading');
+      btn?.removeAttribute('aria-busy');
+      btn?.style.removeProperty('--p');
+      go(model, ok ? src : null, at);
+    });
+  };
+
+  const go = (model: ModelId, clip: string | null, at: { x: number; y: number }) => {
+    if (useExperience.getState().isTransitioning()) return;
     const v = videos.current[time];
     // Con el vuelo: la calle rebobina a su cuadro 1 (el primero del vuelo) y el vuelo sigue de ahí.
     let leadMs = 0;
     if (clip && v && started.current[time] && v.readyState >= 2 && Number.isFinite(v.duration)) leadMs = rewindLoop(v);
     else if (v) pauseAndRemember(v);
-    openModel(model, { x: e.clientX, y: e.clientY }, null, { cinematic: true, clip, leadMs });
+    openModel(model, at, null, { cinematic: true, clip, leadMs });
   };
 
   return (
@@ -567,9 +589,10 @@ export function StreetHero() {
       >
         {TIMES.map((t) => (
           <div key={t} className={`street-hero__frame ${t === time ? 'is-on' : ''}`} aria-hidden>
+            {/* (La foto de la otra hora solo se pide si se cambia de hora: ~1 MB menos al cargar.) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={STILL[t]}
+              src={seen.includes(t) ? STILL[t] : undefined}
               alt=""
               draggable={false}
               onLoad={() => setLoaded((l) => ({ ...l, [STILL[t]]: true }))}

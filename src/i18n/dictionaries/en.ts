@@ -369,6 +369,7 @@ const en: Dictionary = {
 
   advisor: {
     launcher: 'AI advisor',
+    short: 'AI',
     eyebrow: 'Bosque Alto',
     title: 'AI advisor',
     reset: 'New conversation',

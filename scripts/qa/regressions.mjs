@@ -86,7 +86,8 @@ await clickSpot('Ceiba');
 await page.waitForFunction(() => window.__exp.getState().cinema.phase !== 'idle', null, { timeout: 5000 }).catch(() => {});
 const veilVideo = await page.evaluate(() => {
   const v = document.querySelector('.cine-veil__video');
-  return v ? { src: v.currentSrc.split('/').pop(), paused: v.paused } : null;
+  // (Bajado entero, el video toma su fuente de memoria (blob:): el nombre va en data-clip.)
+  return v ? { src: (v.dataset.clip || v.currentSrc.split('/').pop()), paused: v.paused } : null;
 });
 await page.waitForFunction(() => window.__exp.getState().cinema.phase === 'revealing', null, { timeout: 30000 }).catch(() => {});
 const revealAt = Date.now() - t0;

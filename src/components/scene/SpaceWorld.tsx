@@ -209,13 +209,16 @@ const compiled = new WeakSet<THREE.Object3D>();
  * Prepara una maqueta sin mostrarla: la mide, arma su BVH y compila sus shaders en segundo plano.
  * Se monta en la landing para el modelo bajo el cursor y, en un momento libre, para los demás.
  */
-export function SpaceWarmup({ id }: { id: SpaceId }) {
+export function SpaceWarmup({ id, onReady }: { id: SpaceId; onReady?: (id: SpaceId) => void }) {
   const { root } = useSpace(id);
   const gl = useThree((s) => s.gl);
   const camera = useThree((s) => s.camera);
   const scene = useThree((s) => s.scene);
   useEffect(() => {
-    if (compiled.has(root)) return;
+    if (compiled.has(root)) {
+      onReady?.(id);
+      return;
+    }
     compiled.add(root);
     // Las texturas suben a la GPU y los shaders se compilan sin esperar al primer cuadro visible.
     performance.mark(`bosque:warm-start:${id}`);
@@ -236,8 +239,9 @@ export function SpaceWarmup({ id }: { id: SpaceId }) {
     // Con la escena real (luces y entorno): así los shaders son los mismos que usará al mostrarse.
     gl.compileAsync(root, camera, scene)
       .then(() => performance.mark(`bosque:warm-done:${id}`))
-      .catch(() => compiled.delete(root));
-  }, [root, gl, camera, scene, id]);
+      .catch(() => compiled.delete(root))
+      .finally(() => onReady?.(id));
+  }, [root, gl, camera, scene, id, onReady]);
   return null;
 }
 
@@ -671,4 +675,7 @@ function MeasureTool({ points, hover }: { points: THREE.Vector3[]; hover: THREE.
   );
 }
 
-Object.values(SPACES).forEach((s) => useGLTF.preload(s.url));
+// (Los glb no se piden al cargar el módulo: en una red lenta competían con el video de la portada.
+// Los pide la lista de calentamiento de Experience: el modelo tocado primero y luego, uno por uno,
+// los demás.)
+export const preloadSpace = (id: SpaceId) => useGLTF.preload(SPACES[id].url);

@@ -79,10 +79,11 @@ body:is([data-stage="space"], [data-stage="plan"]) :is(.topbar, .space-panel, .r
 .topbar-advisor {
   display: none;
   position: relative;
-  place-items: center;
+  align-items: center;
+  gap: 0.3rem;
   flex: none;
-  width: 2.75rem;
   height: 2.75rem;
+  padding: 0 0.85rem 0 0.7rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ink-950) 70%, transparent);
   border: 1px solid color-mix(in srgb, var(--mist-100) 18%, transparent);
@@ -92,20 +93,37 @@ body:is([data-stage="space"], [data-stage="plan"]) :is(.topbar, .space-panel, .r
 }
 .topbar-advisor:active { transform: scale(0.94); }
 .topbar-advisor:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; }
-/* El punto de maquilishuat del lanzador. */
-.topbar-advisor::after {
-  content: '';
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 999px;
-  background: var(--blossom);
-  border: 2px solid var(--ink-950);
-}
+.topbar-advisor__label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
 @media (max-width: 639px), (max-height: 540px) and (pointer: coarse) {
-  .topbar-advisor { display: grid; }
+  .topbar-advisor { display: inline-flex; }
+}
+/* Teléfonos muy angostos (y en el visor por debajo de 390 px, donde comparte la barra con el
+   idioma): solo la marca, con "IA" como insignia (el botón sigue de 44 px). */
+@media (max-width: 389px) {
+  body:not([data-stage="showroom"]) .topbar-advisor { width: 2.75rem; padding: 0; justify-content: center; }
+  body:not([data-stage="showroom"]) .topbar-advisor__label {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.6rem;
+  }
+}
+@media (max-width: 349px) {
+  .topbar-advisor { width: 2.75rem; padding: 0; justify-content: center; }
+  .topbar-advisor__label {
+    position: absolute;
+    right: -4px;
+    bottom: -2px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.6rem;
+  }
 }
 /* Teléfonos en vertical: el idioma sale del encabezado de la landing (está en la hoja del menú). */
 @media (max-width: 639px) {

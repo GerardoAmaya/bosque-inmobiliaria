@@ -32,7 +32,10 @@ export function Stage3D({
     // Una vez montada, la escena se queda: reconstruirla al volver costaría un tirón.
     const mount = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '150% 0px 150% 0px' });
     const idle = (cb: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(cb, { timeout: 6000 }) : window.setTimeout(cb, 2500));
-    const delay = window.setTimeout(() => idle(() => setNear(true)), name === 'models' ? 2500 : 4500);
+    // En teléfonos no se monta por adelantado: descargar las maquetas al cargar competía con el
+    // video de la portada y con la casa que el usuario abre. Se monta al acercarse.
+    const phone = window.matchMedia('(max-width: 767px)').matches;
+    const delay = phone ? 0 : window.setTimeout(() => idle(() => setNear(true)), name === 'models' ? 2500 : 4500);
     const seen = new IntersectionObserver(
       ([e]) => {
         runtime.onScreen[name] = e.isIntersecting;
