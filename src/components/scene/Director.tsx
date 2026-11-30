@@ -11,6 +11,7 @@ import { fitsToFreeArea, type Insets, viewerLayout } from '@/lib/layout';
 import * as THREE from 'three';
 import { EXPLODE } from '@/lib/levels';
 import { bestPose, type Box, type Pose, type V3 } from './fit';
+import { clipAspect } from './clips';
 import { sceneRegistry } from './registry';
 
 /** Espacio ya presentado (vive fuera del componente: el director se desmonta al caminar). */
@@ -20,8 +21,13 @@ const placed = { key: null as string | null };
 // El video termina con la cámara de Blender cenital sobre el centro de la casa, a
 // `size * 1.15 + 2` m del piso (size = lado mayor de la caja de la casa; en la de dos plantas, la
 // casa armada), con el "arriba" de la imagen hacia el fondo del lote (+Y de Blender). Lente de 26 mm en sensor de 36 mm (ancho), 16:9.
-const CLIP_ASPECT = 16 / 9;
-const CLIP_TAN_HALF_V = (18 / 26) * (9 / 16);
+// Teléfonos en vertical: clip vertical 9:16 (--portrait), mismo lente con ajuste horizontal; su
+// cámara final queda a mz + max((sx/2)/tan_hv, (sy/2)/tan(½fov v)) · 1.06 sobre el piso, con sx, sy
+// las medidas de la caja en x y en y de Blender (z de la maqueta), mz el alto de la caja (lo de
+// arriba está más cerca de la cámara) y tan_hv el medio ancho útil en un teléfono ~9:19.5 tras el
+// recorte cover (así la casa entra completa también en teléfonos altos).
+const CLIP_TAN_HALF_H = 18 / 26;
+const PHONE_TAN_HALF_H = (CLIP_TAN_HALF_H * (16 / 9)) / (19.5 / 9);
 /** Casas giradas 180° en la calle (su fachada con ventanas mira a la calle). */
 const STREET_ROT_180: Partial<Record<ModelId, boolean>> = { ceiba: true };
 /** Lado mayor aproximado de la planta (según sus cuartos), por si la maqueta aún no reporta su tamaño. */
@@ -37,11 +43,16 @@ const roomsSize = (space: ModelId) => {
  * aparente (corrige la diferencia de lente y el recorte object-fit: cover), el mismo norte y el
  * mismo corrimiento horizontal que usa la portada en móvil (foco 0.72).
  */
-function clipEndPose(space: ModelId, fov: number) {
+function clipEndPose(space: ModelId, fov: number, aspect: number) {
   // Misma caja que Blender: todas las mallas del modelo (centro, lado mayor y piso).
   const b = sceneRegistry.clipBox;
   const size = b ? b.size : roomsSize(space);
-  const blenderH = size * 1.15 + 2;
+  const CLIP_ASPECT = aspect;
+  const CLIP_TAN_HALF_V = CLIP_TAN_HALF_H / aspect;
+  const blenderH =
+    aspect < 1
+      ? (b?.top ?? 3) + Math.max((b ? b.w : size) / 2 / PHONE_TAN_HALF_H, (b ? b.d : size) / 2 / CLIP_TAN_HALF_V) * 1.06
+      : size * 1.15 + 2;
   const cx = b?.cx ?? 0;
   const cz = b?.cz ?? 0;
   const floorY = b?.floorY ?? 0;
@@ -50,14 +61,19 @@ function clipEndPose(space: ModelId, fov: number) {
   const coverW = Math.max(vw, vh * CLIP_ASPECT);
   const coverH = coverW / CLIP_ASPECT;
   const tanVisible = CLIP_TAN_HALF_V * (vh / coverH);
-  const tanCam = Math.tan(((fov / 2) * Math.PI) / 180);
+  // Clip vertical: su campo de visión vertical (~100°) está muy lejos del de la maqueta (40°). Para
+  // que coincidan también los muros (no solo el piso) la cámara toma ese mismo campo de visión
+  // mientras el video tapa y vuelve a 40° al revelar. Con el horizontal (42.6° vs 40°) basta con
+  // corregir la altura.
+  const matchFov = aspect < 1 ? (2 * Math.atan(tanVisible) * 180) / Math.PI : null;
+  const tanCam = Math.tan((((matchFov ?? fov) / 2) * Math.PI) / 180);
   const h = (blenderH * tanVisible) / tanCam;
   // Pequeño desfase hacia la calle, como en Blender: fija el "arriba" de la imagen.
   // Calle = +Z en la maqueta (o -Z si la casa está girada en la calle).
   const toStreet = STREET_ROT_180[space] ? -1 : 1;
   const tilt = 0.6 * (h / blenderH);
   // (En móvil el video se recentra mientras vuela: su último cuadro queda centrado, sin desfase.)
-  return { h, z: tilt * toStreet, focalX: 0, cx, cz, floorY };
+  return { h, z: tilt * toStreet, focalX: 0, cx, cz, floorY, fov: matchFov };
 }
 
 /**
@@ -73,7 +89,34 @@ function frameFor(space: ModelId, stage: string, level: LevelId) {
   return { d, cx: f?.cx ?? 0, cz: f?.cz ?? 0, y: f?.y ?? 0 };
 }
 
-const fovOf = (c: CameraControls) => (c.camera as { fov?: number }).fov ?? 40;
+/** Campo de visión de la maqueta (Experience); el relevo del clip vertical lo cambia un momento. */
+const BASE_FOV = 40;
+const fovOf = () => BASE_FOV;
+let fovAnim = 0;
+function setFov(c: CameraControls, fov: number) {
+  cancelAnimationFrame(fovAnim);
+  fovAnim = 0;
+  const cam = c.camera as THREE.PerspectiveCamera;
+  if (Math.abs(cam.fov - fov) < 0.01) return;
+  cam.fov = fov;
+  cam.updateProjectionMatrix();
+}
+/** Vuelve al campo de visión de la maqueta con la misma curva que el movimiento de cámara. */
+function easeFov(c: CameraControls, ms: number) {
+  cancelAnimationFrame(fovAnim);
+  const cam = c.camera as THREE.PerspectiveCamera;
+  const from = cam.fov;
+  if (Math.abs(from - BASE_FOV) < 0.01) return;
+  const t0 = performance.now();
+  const step = () => {
+    const p = Math.min(1, (performance.now() - t0) / ms);
+    const e = 1 - (1 - p) ** 3;
+    cam.fov = from + (BASE_FOV - from) * e;
+    cam.updateProjectionMatrix();
+    fovAnim = p < 1 ? requestAnimationFrame(step) : 0;
+  };
+  fovAnim = requestAnimationFrame(step);
+}
 
 /**
  * Corrimiento lateral de la maqueta (× distancia): el panel ocupa la derecha. En las casas de dos
@@ -91,7 +134,7 @@ const panelShift = (space: ModelId, stage: string) => (hasStoreys(space) && stag
 function viewBox(space: ModelId, stage: string, level: LevelId): Box {
   const view = effectiveView(stage, level);
   const f = framing(space, view, sceneRegistry.levelBoxes);
-  const cb = sceneRegistry.clipBox;
+  const cb = sceneRegistry.exactBox;
   const st = SPACES[space].storeys;
   const plan = stage === 'plan';
   // Alto: en el plano, hasta las etiquetas (a la altura del cielo); en 3D, lo que se ve.
@@ -203,6 +246,8 @@ function compactPose(space: ModelId, stage: string, level: LevelId, ins: Insets,
 }
 
 function applyPose(c: CameraControls, p: Pose, smooth: boolean) {
+  // Si venía del relevo del clip vertical (campo de visión amplio), vuelve a 40° con el movimiento.
+  if (Math.abs((c.camera as THREE.PerspectiveCamera).fov - BASE_FOV) > 0.01 && !fovAnim) easeFov(c, 900);
   void c.setFocalOffset(p.focal[0], p.focal[1], 0, smooth);
   void c.setLookAt(p.pos[0], p.pos[1], p.pos[2], p.target[0], p.target[1], p.target[2], smooth);
 }
@@ -228,8 +273,8 @@ export function Director() {
     const c = ref.current;
     if (!c || cinemaPhase !== 'covered' || stage !== 'space' || !space) return;
     const { d } = frameFor(space, stage, 'alta');
-    const fov = (c.camera as { fov?: number }).fov ?? 40;
-    const pose = clipEndPose(space, fov);
+    const pose = clipEndPose(space, BASE_FOV, clipAspect(useExperience.getState().cinema.clip));
+    setFov(c, pose.fov ?? BASE_FOV);
     placed.key = `${space}-${visit}`;
     c.minDistance = 2;
     c.maxDistance = Math.max(d * 2.4, pose.h * 1.2);
@@ -263,8 +308,10 @@ export function Director() {
       c.smoothTime = 0.6;
       const ins = fitsToFreeArea() ? useExperience.getState().viewInsets : null;
       const timer = window.setTimeout(() => {
+        // (Tras el clip vertical, el campo de visión vuelve a 40° mientras la cámara baja.)
+        easeFov(c, 900);
         if (ins) {
-          const p = compactPose(space, stage, level, ins, fovOf(c));
+          const p = compactPose(space, stage, level, ins, fovOf());
           c.maxDistance = Math.max(c.maxDistance, p.distance * 2.4);
           return applyPose(c, p, true);
         }
@@ -289,6 +336,7 @@ export function Director() {
 
     if (stage === 'showroom') {
       placed.key = null;
+      setFov(c, BASE_FOV);
       c.minDistance = 18;
       c.maxDistance = 110;
       c.minPolarAngle = 0.35;
@@ -308,7 +356,7 @@ export function Director() {
     // Teléfonos y tabletas: encuadre en el hueco libre (si ya se midió).
     const ins = fitsToFreeArea() ? viewInsets : null;
     if (ins && !placing) {
-      const p = compactPose(space, stage, level, ins, fovOf(c), focusRoom);
+      const p = compactPose(space, stage, level, ins, fovOf(), focusRoom);
       c.minDistance = 2;
       c.maxDistance = Math.max(d * 2.4, p.distance * 2.4);
       c.minPolarAngle = 0;

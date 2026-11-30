@@ -71,3 +71,44 @@ body:is([data-stage="space"], [data-stage="plan"]) :is(.topbar, .space-panel, .r
   .topbar nav button { min-height: 2.75rem; }
   .space-panel > .btn-primary + button { min-height: 2.75rem; }
 }
+
+/* ── Asesor en el encabezado (solo teléfonos, vertical u horizontal) ─────────────────────────
+   Reemplaza al lanzador flotante (Advisor.module.css lo oculta con la misma consulta): botón de
+   44 px junto a la hamburguesa (landing) o junto al idioma (visor). */
+.topbar__end { display: flex; align-items: center; gap: 0.5rem; pointer-events: auto; }
+.topbar-advisor {
+  display: none;
+  position: relative;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-950) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mist-100) 18%, transparent);
+  color: var(--mist-100);
+  cursor: pointer;
+  transition: border-color 0.25s, transform 0.2s var(--ease-out);
+}
+.topbar-advisor:active { transform: scale(0.94); }
+.topbar-advisor:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; }
+/* El punto de maquilishuat del lanzador. */
+.topbar-advisor::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--blossom);
+  border: 2px solid var(--ink-950);
+}
+@media (max-width: 639px), (max-height: 540px) and (pointer: coarse) {
+  .topbar-advisor { display: grid; }
+}
+/* Teléfonos en vertical: el idioma sale del encabezado de la landing (está en la hoja del menú). */
+@media (max-width: 639px) {
+  .lnav .lswitch--bar { display: none; }
+  .lnav { gap: 0.5rem; }
+}

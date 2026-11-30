@@ -4,6 +4,7 @@
 // Uso en TopBar:  {stage === 'showroom' && <LandingNav />}
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { AdvisorButton } from '@/components/ui/AdvisorButton';
 import { LocaleSwitch } from '@/components/ui/LocaleSwitch';
 import { useI18n } from '@/i18n/client';
 import { getLenis, scrollToSection, SECTIONS } from './smooth-scroll';
@@ -130,6 +131,7 @@ export function LandingNav() {
         <span aria-hidden className="lnav-progress">
           <span ref={progress} />
         </span>
+        <AdvisorButton />
         <button ref={toggle} type="button" className="lnav__burger" aria-expanded={open} aria-controls="lnav-sheet" onClick={() => setOpen((o) => !o)}>
           <span className="sr-only">{open ? t.nav.closeMenu : t.nav.openMenu}</span>
           <span aria-hidden className={`lnav__burger-lines ${open ? 'is-open' : ''}`} />

@@ -3,6 +3,7 @@
 //   hero-<time>    recorrido de la calle en ida y vuelta (ping-pong) sin costura: 0…N-1 y N-2…1
 //   intro-<time>   una sola pasada: la cámara baja del bosque y termina en el cuadro 1 del recorrido
 //   house-<m>-<t>  vuelo a cada casa (Maquilishuat: 96 cuadros; las demás: 72)
+//   house-<m>-<t>-portrait  el mismo vuelo en vertical para teléfonos (1080×1920, una variante)
 //
 // Variantes por ancho (public/renders/video/<nombre><sufijo>.mp4):
 //   -2560   solo si la fuente tiene ≥ 2560 px (pantallas retina grandes)
@@ -20,7 +21,7 @@
 //
 // Uso:
 //   node scripts/render/encode.mjs [--frames <dir> | --from-mp4 <dir>] [--out <dir>]
-//                                  [--only hero|intro|house] [--hero-frames 192] [--intro-frames 96]
+//                                  [--only hero|intro|house|portrait] [--hero-frames 192] [--intro-frames 96]
 //                                  [--house-frames N] [--force]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
@@ -64,6 +65,8 @@ const KINDS = {
   hero: { base: 1600, crf: { 2560: 27, base: 26, mobile: 28 }, keyint: 12 },
   intro: { base: 1600, crf: { 2560: 25, base: 24, mobile: 27 }, keyint: 12 },
   house: { base: 1920, crf: { 2560: 24, base: 23, mobile: 26 }, keyint: 24 },
+  // Vuelo vertical para teléfonos (1080×1920): una sola variante.
+  portrait: { base: 1080, crf: { base: 25 }, keyint: 24, single: true },
 };
 
 const x264 = (keyint) => [
@@ -123,6 +126,7 @@ function ffmpeg(args, label) {
 function variants(kind, width) {
   const k = KINDS[kind];
   const list = [];
+  if (k.single) return [{ suffix: '', width: Math.min(k.base, width), crf: k.crf.base }];
   if (width >= 2560) list.push({ suffix: '-2560', width: 2560, crf: k.crf[2560] });
   list.push({ suffix: '', width: Math.min(k.base, width), crf: k.crf.base });
   list.push({ suffix: '-mobile', width: 960, crf: k.crf.mobile });
@@ -186,6 +190,10 @@ if (only('intro')) {
 if (only('house')) {
   console.log('Vuelo a cada casa:');
   for (const time of TIMES) for (const model of MODELS) encode('house', `house-${model}-${time}`, houseFrames(model));
+}
+if (only('portrait')) {
+  console.log('Vuelo a cada casa, vertical (teléfonos):');
+  for (const time of TIMES) for (const model of MODELS) encode('portrait', `house-${model}-${time}-portrait`, houseFrames(model));
 }
 
 console.log(`\n${made} video(s) codificado(s), ${skipped} secuencia(s) pendiente(s). Salida: ${rel(OUT)}`);

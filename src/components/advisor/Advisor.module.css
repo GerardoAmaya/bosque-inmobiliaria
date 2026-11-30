@@ -578,3 +578,7 @@
 }
 /* Con la hoja del menú abierta el lanzador no tapa su último elemento. */
 :global(body:has(#lnav-sheet)) .launcher { display: none; }
+/* Teléfonos: sin lanzador flotante; el asesor se abre desde el encabezado (AdvisorButton). */
+@media (max-width: 639px), (max-height: 540px) and (pointer: coarse) {
+  .launcher { display: none; }
+}

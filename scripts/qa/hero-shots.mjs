@@ -63,6 +63,40 @@ for (const lang of langs) {
       notes.push(`${tag} menú: ${JSON.stringify(sheet)}`);
       await p.locator('.lnav__burger').tap();
       await p.waitForTimeout(600);
+      // Tarjeta de la Maquilishuat (la del borde derecho): entera dentro de la pantalla.
+      const maq = await p.evaluate(() => {
+        const ds = [...document.querySelectorAll('.street-spot__dot')].map((d) => d.getBoundingClientRect());
+        const r = ds[2];
+        return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+      });
+      if (maq) {
+        await p.touchscreen.tap(maq[0], maq[1]);
+        await p.waitForTimeout(700);
+        await shot('3b-card-maquilishuat');
+        const card = await p.evaluate(() => {
+          const c = document.querySelector('.street-spot.is-active .street-spot__card')?.getBoundingClientRect();
+          return c ? { left: Math.round(c.left), right: Math.round(c.right), vw: innerWidth, inside: c.left >= 11 && c.right <= innerWidth - 11 } : null;
+        });
+        notes.push(`${tag} tarjeta Maquilishuat: ${JSON.stringify(card)} entró=${await p.evaluate(() => window.__exp.getState().cinema.phase !== 'idle')}`);
+        // Toque lejos (en el título): se cierra.
+        const away = await p.evaluate(() => { const r = document.querySelector('.hero-panel__title').getBoundingClientRect(); return [r.left + 10, r.top + 10]; });
+        await p.touchscreen.tap(away[0], away[1]);
+        await p.waitForTimeout(500);
+      }
+      // Asesor desde el encabezado.
+      const head = p.locator('.topbar-advisor');
+      const headVisible = await head.isVisible();
+      const floating = await p.evaluate(() => [...document.querySelectorAll('button[aria-haspopup="dialog"]')].filter((b) => !b.classList.contains('topbar-advisor') && getComputedStyle(b).display !== 'none').length);
+      notes.push(`${tag} asesor: encabezado=${headVisible} lanzador flotante visible=${floating > 0}`);
+      if (headVisible) {
+        await shot('3c-header');
+        await head.tap();
+        await p.waitForTimeout(900);
+        await shot('3d-advisor-open');
+        notes.push(`${tag} asesor abierto=${await p.evaluate(() => window.__exp.getState().advisorOpen)}`);
+        await p.evaluate(() => window.__exp.getState().setAdvisorOpen(false));
+        await p.waitForTimeout(500);
+      }
       // Primer toque: tarjeta. Segundo: entrada a la casa.
       const spot = await p.evaluate(() => {
         const ds = [...document.querySelectorAll('.street-spot__dot')].map((d) => d.getBoundingClientRect());
@@ -80,6 +114,17 @@ for (const lang of langs) {
         await p.waitForFunction(() => window.__exp.getState().stage === 'space' && window.__exp.getState().cinema.phase === 'idle', null, { timeout: 40000 }).catch(() => {});
         await p.waitForTimeout(2500);
         await shot('6-house');
+        const vh = await p.evaluate(() => {
+          const r = (q) => { const e = document.querySelector(q); if (!e || getComputedStyle(e).display === 'none') return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)]; };
+          return { brand: r('.topbar__brand'), lang: r('.topbar .lswitch'), advisor: r('.topbar-advisor'), vw: innerWidth };
+        });
+        notes.push(`${tag} encabezado del visor: ${JSON.stringify(vh)}`);
+        if (vh.advisor) {
+          await p.locator('.topbar-advisor').tap();
+          await p.waitForTimeout(900);
+          await shot('7-viewer-advisor');
+          notes.push(`${tag} asesor desde el visor=${await p.evaluate(() => window.__exp.getState().advisorOpen)}`);
+        }
         notes.push(`${tag} toque: primero=${st1} final=${await p.evaluate(() => `${window.__exp.getState().stage}/${window.__exp.getState().space}`)}`);
       }
     }

@@ -16,12 +16,14 @@ export const sceneRegistry: {
    * Caja completa del modelo en la escena (todas sus mallas, como world_bbox en Blender): el video
    * de entrada termina cenital sobre su centro, a `size * 1.15 + 2` m de su piso.
    */
-  clipBox: { cx: number; cz: number; size: number; w: number; d: number; h: number; floorY: number } | null;
+  clipBox: { cx: number; cz: number; size: number; w: number; d: number; h: number; top: number; floorY: number } | null;
+  /** Caja exacta del modelo (vértice a vértice), en la escena: plano 2D y encuadre en teléfonos. */
+  exactBox: { cx: number; cz: number; w: number; d: number; h: number } | null;
   /** Nodos de la planta alta y su posición armada (casas de dos plantas): encuadrar cada planta. */
   upperNodes: { node: THREE.Object3D; base: THREE.Vector3 }[];
   /** Plano 2D: separación de la planta alta (0 = armada, 1 = al lado), animada. */
   explode: number;
   /** 3D "Planta baja": planta alta levantada y desvanecida (0 = en su lugar, 1 = fuera), animada. */
   peel: number;
-} = { space: null, ceilings: [], size: null, levelBoxes: null, clipBox: null, upperNodes: [], explode: 0, peel: 0 };
+} = { space: null, ceilings: [], size: null, levelBoxes: null, clipBox: null, exactBox: null, upperNodes: [], explode: 0, peel: 0 };
 

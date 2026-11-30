@@ -31,11 +31,18 @@ const MOBILE_MAX_PX = 1100;
  * Variantes de cada video (scripts/render/encode.mjs): -2560 (pantallas grandes de alta densidad),
  * la base (1600/1920 px) y -mobile (960 px). Se prueban en orden: si una no existe, la siguiente.
  */
-type Tier = '-2560' | '' | '-mobile';
+type Tier = '-2560' | '' | '-mobile' | '-portrait';
 const HERO = /^(intro|hero)-/;
+const HOUSE = /^house-/;
 function tiers(base: string): Tier[] {
   if (typeof window === 'undefined') return [''];
   const dpr = window.devicePixelRatio || 1;
+  // Vuelo a una casa en teléfonos y tabletas chicas en vertical: el clip vertical (1080×1920).
+  // Un 16:9 a pantalla completa en un 9:19.5 se recortaba y se ampliaba 4–5×. Si no existe, los
+  // horizontales de siempre.
+  if (HOUSE.test(base) && window.matchMedia(COMPACT_HERO).matches) {
+    return window.innerWidth < 640 ? ['-portrait', '-mobile', ''] : ['-portrait', '', '-mobile'];
+  }
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   // Portada compacta: el video se dibuja a (ancho de la franja / 0.75) × DPR píxeles físicos
   // (360 px @3 → 1440 px). Con la variante de 960 px se veía borrosa: la base si hace falta.
@@ -106,3 +113,9 @@ export function preloadClip(src: string, level: 'metadata' | 'auto' = 'auto'): H
 }
 
 export const clipOk = (src: string) => pool.get(src)?.status === 'ok';
+
+/** Proporción (ancho / alto) del clip que se está usando: 16:9, o 9:16 si es el vertical. */
+export function clipAspect(src: string | null | undefined): number {
+  const el = src ? pool.get(src)?.el : null;
+  return el && el.videoWidth && el.videoHeight ? el.videoWidth / el.videoHeight : 16 / 9;
+}

@@ -156,9 +156,11 @@ const frameAt = (time: number, fps: number, n: number) => {
 
 /**
  * Centro horizontal de las tres casas modelo en el cuadro (0–1). Sus puntos van de x ≈ 0.39 a
- * 0.85 en todo el recorrido (street-hero-night.json): la franja compacta se centra aquí.
+ * 0.85 en todo el recorrido (street-hero-night.json) y la Maquilishuat llega hasta el borde
+ * derecho del render (x ≈ 1.0) en parte del recorrido: con la franja 4:3 (75 % del ancho) este
+ * centro deja ver de 0.25 a 1.0, el máximo hacia la derecha.
  */
-const HOUSES_X = 0.62;
+const HOUSES_X = 0.625;
 
 /**
  * Caja que ocupa la imagen con object-fit: cover (para ubicar los puntos sobre las casas). A
@@ -292,6 +294,8 @@ export function StreetHero() {
         spots = track.frames[idx] ?? spots;
         key = `${t}-${idx}-${dataVersion.current}`;
       }
+      // (También al abrir o cerrar una tarjeta: hay que mantenerla dentro de la pantalla.)
+      key += `-${useExperience.getState().hoverModel ?? ''}-${window.innerWidth}`;
       if (!spots || key === lastKey) return;
       lastKey = key;
       // Posición real en pantalla (la imagen va recortada con cover: x normalizada no basta).
@@ -314,6 +318,24 @@ export function StreetHero() {
           const edgeL = btn.classList.contains('is-edge-l');
           if (!btn.classList.contains('is-active')) btn.classList.toggle('is-edge-l', edgeL ? sx < 115 : sx < 95);
           btn.dataset.placed = '';
+          // Tarjeta abierta: siempre entera dentro de la ventana (12 px de margen). Se corre en x
+          // (--card-dx) sin mover el punto, que sigue sobre la casa.
+          const card = btn.querySelector<HTMLElement>('.street-spot__card');
+          if (card) {
+            if (btn.classList.contains('is-active')) {
+              const cur = parseFloat(card.style.getPropertyValue('--card-dx')) || 0;
+              const r = card.getBoundingClientRect();
+              if (r.width > 0) {
+                // (+4 % del ancho: la tarjeta crece al abrirse, escala 0.96 → 1.04.)
+                const M = 12 + r.width * 0.04;
+                const left = r.left - cur;
+                const right = r.right - cur;
+                let dx = right > vw - M ? vw - M - right : 0;
+                if (left + dx < M) dx = M - left;
+                card.style.setProperty('--card-dx', `${Math.round(dx)}px`);
+              }
+            } else card.style.removeProperty('--card-dx');
+          }
         }
         const hl = hlEls.current[s.model];
         if (hl) {

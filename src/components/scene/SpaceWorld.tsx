@@ -12,6 +12,16 @@ import { buildBvh, findCeilings, prepareMaterials, robustBox } from './model-uti
 import { sceneRegistry } from './registry';
 import { buildStair, STAIRS } from './stair';
 
+/**
+ * Caja de Blender (world_bbox del glb crudo: esquinas de la caja local de cada malla) donde no
+ * coincide con la exacta de la maqueta, en coordenadas del modelo (x y z de glTF, metros).
+ * Olivo: sus mallas giradas la inflan; medida contra el último cuadro de sus videos (horizontal
+ * y vertical) con el método de superposición: centro (-0.25, -4.22), 9.6 × 12.8 m.
+ */
+const CLIP_BOX: Partial<Record<SpaceId, { x: [number, number]; z: [number, number] }>> = {
+  olivo: { x: [-5.05, 4.55], z: [-10.62, 2.18] },
+};
+
 /** Material de la planta alta que se desvanece al "pelarla" (con sus valores originales). */
 interface Fade {
   mat: THREE.Material;
@@ -169,18 +179,26 @@ function build(scene: THREE.Object3D, id: SpaceId, lit: boolean) {
         fades,
       };
     });
-    // Encuadre del video de entrada, en la escena: centro en planta, lado mayor y altura del piso.
+    // Caja exacta (escena): plano 2D y encuadre en teléfonos.
     const full = fullBox.clone().translate(root.position);
+    const exactBox = { cx: (full.min.x + full.max.x) / 2, cz: (full.min.z + full.max.z) / 2, w: full.max.x - full.min.x, d: full.max.z - full.min.z, h: full.max.y - full.min.y };
+    // Encuadre del último cuadro del video: la caja con que Blender centra y sube la cámara (en
+    // planta: centro y medidas; en alto, lo alto de los muros sobre el piso). Es la exacta, salvo
+    // donde la de Blender difiere (CLIP_BOX, medida contra el video).
+    const ov = CLIP_BOX[id];
+    const bx = ov ? { x0: ov.x[0] - origin[0], x1: ov.x[1] - origin[0], z0: ov.z[0] - origin[1], z1: ov.z[1] - origin[1] } : { x0: full.min.x, x1: full.max.x, z0: full.min.z, z1: full.max.z };
     const clipBox = {
-      cx: (full.min.x + full.max.x) / 2,
-      cz: (full.min.z + full.max.z) / 2,
-      size: Math.max(full.max.x - full.min.x, full.max.z - full.min.z),
-      w: full.max.x - full.min.x,
-      d: full.max.z - full.min.z,
+      cx: (bx.x0 + bx.x1) / 2,
+      cz: (bx.z0 + bx.z1) / 2,
+      size: Math.max(bx.x1 - bx.x0, bx.z1 - bx.z0),
+      w: bx.x1 - bx.x0,
+      d: bx.z1 - bx.z0,
       h: full.max.y - full.min.y,
+      // En altura no hay giros que inflen la caja: lo alto de los muros y el piso, exactos.
+      top: full.max.y,
       floorY: 0,
     };
-    return { root, frame: { def, origin, size } as SpaceFrame, ceilings, pieces, levelBoxes: pieces.length ? levelBoxes : null, clipBox };
+    return { root, frame: { def, origin, size } as SpaceFrame, ceilings, pieces, levelBoxes: pieces.length ? levelBoxes : null, clipBox, exactBox };
   }
 }
 
@@ -258,7 +276,7 @@ class Tween {
 }
 
 export function SpaceWorld({ id }: { id: SpaceId }) {
-  const { root, frame, ceilings, pieces, levelBoxes, clipBox } = useSpace(id);
+  const { root, frame, ceilings, pieces, levelBoxes, clipBox, exactBox } = useSpace(id);
   const stage = useExperience((s) => s.stage);
   const view = effectiveView(stage, useExperience((s) => s.level));
   const twoStorey = pieces.length > 0;
@@ -309,6 +327,7 @@ export function SpaceWorld({ id }: { id: SpaceId }) {
     sceneRegistry.size = frame.size;
     sceneRegistry.levelBoxes = levelBoxes;
     sceneRegistry.clipBox = clipBox;
+    sceneRegistry.exactBox = exactBox;
     sceneRegistry.upperNodes = pieces.filter((p) => p.level === 'alta').flatMap((p) => p.nodes.map((node, i) => ({ node, base: p.base[i] })));
     // Un frame después de montar, el modelo ya se ve: el portal puede abrirse.
     const t = window.setTimeout(() => setSpaceReady(true), 120);
@@ -319,10 +338,11 @@ export function SpaceWorld({ id }: { id: SpaceId }) {
         sceneRegistry.size = null;
         sceneRegistry.levelBoxes = null;
         sceneRegistry.clipBox = null;
+        sceneRegistry.exactBox = null;
         sceneRegistry.upperNodes = [];
       }
     };
-  }, [root, ceilings, frame, levelBoxes, clipBox, pieces, setSpaceReady]);
+  }, [root, ceilings, frame, levelBoxes, clipBox, exactBox, pieces, setSpaceReady]);
 
   // Maqueta sin techo: se ve desde arriba.
   useEffect(() => {
@@ -362,7 +382,7 @@ export function SpaceWorld({ id }: { id: SpaceId }) {
         </>
       )}
       {stage === 'space' && <RoomHotspots frame={frame} view={view} />}
-      {stage === 'plan' && <PlanAnnotations frame={frame} view={view} boxes={levelBoxes} full={clipBox} />}
+      {stage === 'plan' && <PlanAnnotations frame={frame} view={view} boxes={levelBoxes} full={exactBox} />}
       {twoStorey && view === 'both' && <LevelLabels frame={frame} view={view} boxes={levelBoxes} lifted={stage === 'plan'} />}
       {measureOn && <MeasureTool points={current.points} hover={current.hover} />}
     </group>

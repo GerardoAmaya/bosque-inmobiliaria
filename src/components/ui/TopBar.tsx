@@ -11,6 +11,7 @@ const toTop = () => {
 };
 import { useI18n } from '@/i18n/client';
 import { useExperience } from '@/lib/store';
+import { AdvisorButton } from './AdvisorButton';
 import { LocaleSwitch } from './LocaleSwitch';
 import { Logo } from './Logo';
 
@@ -64,7 +65,14 @@ export function TopBar() {
 
       {/* En la landing: navegación por secciones (con el selector de idioma). En la maqueta, el
           panel ya tiene las acciones: solo el idioma, que cambia sin salir del visor. */}
-      {stage === 'showroom' ? <LandingNav /> : <LocaleSwitch />}
+      {stage === 'showroom' ? (
+        <LandingNav />
+      ) : (
+        <div className="topbar__end">
+          <LocaleSwitch />
+          <AdvisorButton />
+        </div>
+      )}
     </header>
   );
 }

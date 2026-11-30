@@ -36,6 +36,7 @@ ap.add_argument("--preview", action="store_true")
 ap.add_argument("--anim", default="still", choices=["still", "hero", "house", "beauty", "intro"])
 ap.add_argument("--model", default="ceiba")
 ap.add_argument("--frames", type=int, default=0)
+ap.add_argument("--portrait", action="store_true", help="9:16 vertical (vuelos para celular)")
 args = ap.parse_args(argv)
 
 HDRI = {
@@ -721,7 +722,7 @@ scene.camera = cam
 r = scene.render
 r.engine = "CYCLES"
 r.resolution_x = 1280 if args.preview else args.width
-r.resolution_y = int(r.resolution_x * 9 / 16)
+r.resolution_y = int(r.resolution_x * 16 / 9) if args.portrait else int(r.resolution_x * 9 / 16)
 r.resolution_percentage = 100
 r.use_motion_blur = False
 r.image_settings.file_format = "JPEG"
@@ -864,8 +865,19 @@ elif args.anim == "house":
     # plantas se ve la planta alta; la web permite bajar a la planta baja desde ahí).
     end_c, end_w = c, size
     top_h = max(end_w * 0.5 / math.tan(half_fov) * 1.12, size * 1.15) + 2
+    if args.portrait:
+        # Vertical (celular): la casa entera cabe a lo ancho (campo horizontal estrecho) y a lo alto.
+        tan_h = math.tan(half_fov)
+        tan_v = tan_h * r.resolution_y / r.resolution_x
+        # Se mide desde lo alto de los muros (mx.z), no desde el piso: la planta alta queda más cerca.
+        # Los teléfonos son más altos que 9:16 (≈9:19.5): al llenar la pantalla se recortan los lados
+        # (queda ~82 % del ancho). La casa debe caber en ese ancho visible.
+        tan_hv = tan_h * (16 / 9) / (19.5 / 9)
+        top_h = mx.z + max((mx.x - mn.x) / 2 / tan_hv, (mx.y - mn.y) / 2 / tan_v) * 1.06
     cam.location = CAM0
-    aim.location = TGT0
+    # Vertical: arranca desde la misma calle pero mirando ya a la casa elegida (el cuadro vertical
+    # centrado en la calle la dejaría fuera).
+    aim.location = (c + Vector((0, 0, 1.0))) if args.portrait else TGT0
     key(cam, 1)
     key(aim, 1)
     mid = int(n * (0.4 if two else 0.45))
@@ -948,7 +960,7 @@ elif args.anim == "house":
         print("CEILING-SPLIT", o.name, len(cut))
     for obj in (hi["roof"], hi["rim"]):
         lift(obj, int(n * 0.28), int(n * 0.62))
-    render_animation(f"house-{args.model}-{args.time}", n)
+    render_animation(f"house-{args.model}-{args.time}{'-portrait' if args.portrait else ''}", n)
 
 elif args.anim == "beauty":
     # Fotos de cada modelo para la landing: exterior cercano y vista cenital sin techo.

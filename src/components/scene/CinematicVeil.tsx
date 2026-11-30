@@ -76,7 +76,10 @@ export function CinematicVeil() {
       start(FADE_IN_MS, Math.max(FADE_IN_MS + 40, flight * 0.4));
       // En móvil el video arranca con el mismo recorte que la portada (foco en las casas, 72 %) y
       // se centra mientras vuela: el último cuadro queda centrado, como la maqueta 3D.
-      if (window.innerWidth < 640 && Number.isFinite(v.duration)) {
+      // (El clip vertical de teléfonos ya viene centrado en la casa: sin corrimiento.)
+      const portrait = v.videoHeight > v.videoWidth;
+      if (portrait) v.style.objectPosition = '50% 50%';
+      else if (window.innerWidth < 640 && Number.isFinite(v.duration)) {
         const secs = Math.max(0.4, v.duration / CLIP_RATE - 0.25);
         v.style.transition = `object-position ${secs}s cubic-bezier(0.45, 0, 0.25, 1)`;
         v.style.objectPosition = '50% 50%';

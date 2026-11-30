@@ -17,6 +17,8 @@ import { clamp01, damp, easeInOutCubic, easeOutQuart, radialTexture } from './te
 const COLOR: Record<UnitStatus, string> = { available: '#ece6d6', reserved: '#d6a25f', sold: '#34503f' };
 const HOVER = new THREE.Color('#eba7bf');
 const DIM = new THREE.Color('#22392d');
+/** Alto mínimo de cada casa (m) mientras está "plana", antes de subir. */
+const SLAB = 0.04;
 const FOV = 30;
 
 /** Rectángulo redondeado como Shape (planta). */
@@ -239,11 +241,15 @@ export function SitePlanScene() {
       if (Math.abs(o.h - wantH) > 0.001 || Math.abs(o.lift - wantLift) > 0.001) animating = true;
       const h = Math.max(0.001, o.h);
       const base = HEIGHT[u.model];
-      o.body.scale.set(geo.hw, base * h, geo.hd);
+      // Aun "planas" (antes de subir) las casas son una losa de 4 cm: con altura ~0 su techo
+      // quedaba en el mismo plano que el lote (y = 0.05) y en GPU móviles (menos precisión de
+      // profundidad) se veían franjas diagonales que parpadeaban (z-fighting + acné de sombra).
+      const bodyH = Math.max(SLAB, base * h);
+      o.body.scale.set(geo.hw, bodyH, geo.hd);
       o.body.position.y = 0.05 + o.lift;
       if (o.upper) {
         o.upper.scale.set(geo.hw * 0.72, UPPER * h, geo.hd * 0.86);
-        o.upper.position.y = 0.05 + o.lift + base * h;
+        o.upper.position.y = 0.05 + o.lift + bodyH;
         o.upper.visible = h > 0.02;
       }
       c.set(COLOR[u.status]);
@@ -274,7 +280,9 @@ export function SitePlanScene() {
 
   return (
     <>
-      <PerspectiveCamera ref={cam} makeDefault fov={FOV} near={0.5} far={300} position={[0, 40, 0.01]} />
+      {/* near/far ajustados a la distancia real (la cámara nunca baja de ~15 m): más precisión de
+          profundidad en GPU móviles. */}
+      <PerspectiveCamera ref={cam} makeDefault fov={FOV} near={3} far={200} position={[0, 40, 0.01]} />
       <hemisphereLight args={['#d9e3dc', '#0e1a14', 0.75]} />
       <directionalLight
         position={[-9, 16, 7]}
@@ -282,14 +290,16 @@ export function SitePlanScene() {
         color="#eef2ec"
         castShadow
         shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.02}
+        // Un texel del mapa de sombras mide ~3.5 cm (36 m / 1024): normalBias por encima de eso
+        // evita el acné en los techos casi horizontales; la cámara de sombra, ajustada a la luz (a ~21 m).
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.05}
         shadow-camera-left={-18}
         shadow-camera-right={18}
         shadow-camera-top={14}
         shadow-camera-bottom={-14}
-        shadow-camera-near={1}
-        shadow-camera-far={50}
+        shadow-camera-near={3}
+        shadow-camera-far={40}
       />
       <directionalLight position={[10, 6, -8]} intensity={0.35} color="#f3d6c4" />
       <group ref={site}>

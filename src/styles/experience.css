@@ -414,3 +414,5 @@ body[data-time="night"] {
   .street-spot__card { order: 2; display: none; transform: translateY(-6px) scale(0.96); }
   .street-spot.is-active .street-spot__card { display: flex; }
 }
+/* Corrimiento de la tarjeta abierta para que no se salga de la pantalla (StreetHero lo calcula). */
+.street-spot__card { translate: var(--card-dx, 0px) 0; }
