@@ -1,0 +1,578 @@
+/* Asesor IA · lanzador flotante + panel lateral (superficie verde casi opaca) */
+
+.launcher {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 3.25rem;
+  padding: 0 1.2rem 0 0.45rem;
+  border-radius: 14px;
+  background: var(--surface-solid);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  color: var(--mist-100);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-out), border-color 0.25s, box-shadow 0.35s;
+}
+.launcher:hover {
+  transform: translateY(-2px);
+  border-color: rgba(243, 238, 227, 0.4);
+}
+
+.ring {
+  position: relative;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--mist-100);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+}
+/* Botón de la flor: un punto de maquilishuat que "respira" mientras el asesor espera */
+.ring::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--blossom);
+  border: 2px solid var(--surface-solid);
+}
+.ringSmall {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9px;
+}
+.ringSmall::after { display: none; }
+
+/* ── Panel ───────────────────────────────────────── */
+
+.panel {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 70;
+  width: min(440px, calc(100vw - 2rem));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* Opaco: el panel de la unidad que queda detrás no debe leerse a través. */
+  background: var(--surface-solid);
+  animation: slideIn 0.45s var(--ease-out);
+}
+@keyframes slideIn {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@media (max-width: 640px) {
+  .panel {
+    inset: 0;
+    width: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.9rem 1.15rem;
+  border-bottom: 1px solid var(--glass-line);
+}
+.title {
+  font-size: 1.55rem;
+  line-height: 1;
+  color: var(--paper);
+}
+.headerText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.iconBtn {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--mist-300);
+  background: transparent;
+  border: 1px solid var(--glass-line);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.iconBtn:hover {
+  background: var(--surface-raised);
+  color: var(--mist-100);
+}
+.iconBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── Mensajes ────────────────────────────────────── */
+
+.log {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.1rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(243, 238, 227, 0.15) transparent;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.25rem 0.1rem 0.5rem;
+}
+.welcomeTitle {
+  font-size: 1.85rem;
+  line-height: 1.1;
+  color: var(--paper);
+}
+.welcomeTitle em {
+  font-style: italic;
+  color: var(--blossom);
+}
+.muted {
+  color: var(--mist-300);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.chip {
+  text-align: left;
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--mist-100);
+  background: transparent;
+  border: 1px solid var(--glass-line);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.chip:hover {
+  background: var(--surface-raised);
+  border-color: rgba(243, 238, 227, 0.36);
+  color: var(--paper);
+}
+
+.msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 100%;
+}
+.user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--mist-100);
+  color: var(--ink-950);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant {
+  align-self: stretch;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--mist-100);
+  overflow-wrap: anywhere;
+}
+.assistant p {
+  margin: 0 0 0.55rem;
+}
+.assistant p:last-child,
+.assistant ul:last-child,
+.assistant ol:last-child {
+  margin-bottom: 0;
+}
+.assistant ul,
+.assistant ol {
+  margin: 0 0 0.55rem;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.assistant ul {
+  list-style: none;
+  padding-left: 0.2rem;
+}
+.assistant ul > li {
+  position: relative;
+  padding-left: 1rem;
+}
+.assistant ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--portal);
+}
+.assistant ol {
+  list-style: decimal;
+}
+.assistant ol > li::marker {
+  color: var(--portal);
+  font-weight: 600;
+}
+.assistant strong {
+  color: var(--paper);
+  font-weight: 650;
+}
+.assistant em {
+  color: var(--mist-300);
+}
+.assistant code {
+  font-size: 0.85em;
+  padding: 0.05rem 0.3rem;
+  border-radius: 6px;
+  background: rgba(243, 238, 227, 0.08);
+}
+.heading {
+  display: block;
+  margin: 0.2rem 0 0.35rem;
+  color: var(--paper);
+  font-weight: 650;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  border-radius: 2px;
+  background: var(--blossom);
+  animation: blink 1s steps(2, start) infinite;
+}
+@keyframes blink {
+  to { visibility: hidden; }
+}
+
+.thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--mist-300);
+  font-size: 0.82rem;
+}
+.dots {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.dots i {
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--portal);
+  animation: bounce 1.2s ease-in-out infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4px); opacity: 1; }
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #f7d3c9;
+  background: rgba(226, 128, 109, 0.1);
+  border: 1px solid rgba(226, 128, 109, 0.35);
+}
+.retry {
+  margin-left: auto;
+  flex: none;
+  color: var(--portal);
+  font-weight: 600;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+.stopped {
+  font-size: 0.75rem;
+  color: var(--mist-300);
+  opacity: 0.7;
+}
+
+/* ── Tarjetas de unidad ──────────────────────────── */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.6rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 0.85rem 0.85rem;
+  border-radius: 10px;
+  background: var(--ink-950);
+  border: 1px solid var(--glass-line);
+  animation: rise 0.45s var(--ease-out) both;
+}
+@keyframes rise {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.cardTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.cardId {
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--paper);
+}
+.cardStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.7rem;
+  color: var(--mist-300);
+  white-space: nowrap;
+}
+.cardMeta {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--mist-300);
+}
+.cardPrice {
+  font-size: 1rem;
+  font-weight: 650;
+  color: var(--mist-100);
+  letter-spacing: 0.01em;
+}
+.cardActions {
+  display: flex;
+  gap: 0.4rem;
+}
+.cardActions :global(.btn) {
+  flex: 1;
+  height: 2.1rem;
+  padding: 0 0.7rem;
+  font-size: 0.76rem;
+}
+.cardActions :global(.btn):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ── Composer ────────────────────────────────────── */
+
+.composer {
+  padding: 0.75rem 0.9rem 0.9rem;
+  border-top: 1px solid var(--glass-line);
+}
+.inputWrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+  border-radius: 12px;
+  background: var(--ink-950);
+  border: 1px solid var(--glass-line);
+  transition: border-color 0.2s, background 0.2s;
+}
+.inputWrap:focus-within {
+  border-color: rgba(243, 238, 227, 0.4);
+}
+.input {
+  flex: 1;
+  min-height: 2.25rem;
+  max-height: 8rem;
+  padding: 0.5rem 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--mist-100);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.input::placeholder {
+  color: rgba(195, 192, 177, 0.6);
+}
+.input:focus-visible {
+  outline: none;
+}
+.send {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  border: 0;
+  cursor: pointer;
+  color: var(--accent-ink);
+  background: var(--portal);
+  transition: transform 0.2s var(--ease-out), opacity 0.2s;
+}
+.send:disabled {
+  background: var(--surface-raised);
+  color: rgba(195, 192, 177, 0.55);
+  cursor: default;
+}
+.send:not(:disabled):active {
+  transform: scale(0.94);
+}
+.stop {
+  background: var(--surface-raised);
+  color: var(--mist-100);
+  border: 1px solid var(--glass-line);
+}
+.hint {
+  margin-top: 0.5rem;
+  font-size: 0.68rem;
+  color: rgba(195, 192, 177, 0.65);
+  text-align: center;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Al caminar en móvil el mando táctil ocupa la parte baja: se oculta el lanzador. */
+@media (max-width: 767px) {
+  :global(body[data-stage="walk"]) .launcher { display: none; }
+}
+
+/* ── Móvil: zonas seguras, teclado y áreas táctiles ──────────────── */
+.launcher {
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+/* En el visor, en teléfonos (vertical u horizontal) el panel de la casa ya tiene "Cotizar con el
+   asesor": el lanzador flotante taparía la maqueta o el panel. */
+@media (max-width: 639px), (max-height: 540px) {
+  :global(body[data-stage="space"]) .launcher,
+  :global(body[data-stage="plan"]) .launcher { display: none; }
+}
+@media (max-width: 640px) {
+  /* A pantalla completa: sigue a la ventana visual (--vv-*, ViewportVars) para que el teclado no
+     tape el campo ni empuje el encabezado fuera de la pantalla en iOS. */
+  .panel {
+    top: var(--vv-top, 0px);
+    bottom: auto;
+    height: var(--vv-h, 100dvh);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .composer { padding-bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px)); }
+  :global(html[data-keyboard="true"]) .composer { padding-bottom: 0.6rem; }
+}
+/* Horizontal de poca altura: el panel lateral ocupa todo el alto disponible. */
+@media (max-height: 540px) and (min-width: 641px) {
+  .panel {
+    top: calc(0.5rem + env(safe-area-inset-top, 0px));
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    right: calc(0.5rem + env(safe-area-inset-right, 0px));
+  }
+  .welcomeTitle { font-size: 1.5rem; }
+}
+.hint { font-size: 0.75rem; }
+@media (pointer: coarse) {
+  /* < 16 px: Safari en iOS acerca la página al enfocar el campo. */
+  .input { font-size: 16px; }
+  .iconBtn,
+  .send { width: 2.75rem; height: 2.75rem; }
+  .chip { min-height: 2.75rem; }
+  .cardActions :global(.btn) { height: 2.75rem; }
+}
+/* Teclado abierto o ventana muy baja (horizontal + teclado): se recorta lo accesorio para que el
+   campo y el encabezado quepan. */
+@media (max-height: 540px) and (min-width: 641px) {
+  .panel {
+    top: calc(var(--vv-top, 0px) + 0.5rem + env(safe-area-inset-top, 0px));
+    bottom: auto;
+    height: calc(var(--vv-h, 100dvh) - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-height: 320px) {
+  .hint { display: none; }
+  .header { padding-block: 0.4rem; }
+  .header :global(.eyebrow) { display: none; }
+  .composer { padding-block: 0.4rem; }
+}
+:global(html[data-keyboard="true"]) .hint { display: none; }
+:global(html[data-keyboard="true"]) .header :global(.eyebrow) { display: none; }
+/* Teléfonos: al bajar por la landing el lanzador se reduce a su icono (52 px) para tapar menos
+   texto; el nombre sigue siendo el nombre accesible del botón. */
+@media (max-width: 639px) {
+  :global(body[data-scrolled="true"]) .launcher {
+    width: 3.25rem;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+}
+@media (max-height: 540px) {
+  :global(body[data-scrolled="true"]) .launcher {
+    width: 3.25rem;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+}

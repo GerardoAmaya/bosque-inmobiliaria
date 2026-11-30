@@ -1,0 +1,354 @@
+@import "tailwindcss";
+
+/* ── Bosque Alto · tokens de marca ───────────────────────────────
+   Bosque de altura sobre Santa Tecla: verde pino profundo, papel de cal,
+   barro cocido como acento y el rosa del maquilishuat como firma (con mesura).
+   Superficies casi opacas con filete fino, sin brillos ni vidrio pesado.
+
+   Los nombres heredados (ink-*, mist-*, portal, sky…) se conservan y ahora
+   apuntan a la paleta nueva; los nombres semánticos nuevos están debajo. */
+:root {
+  /* Verdes pino (fondos, de más oscuro a más claro) */
+  --ink-950: #0e1a14;
+  --ink-900: #13231b;
+  --ink-800: #1b3026;
+  --ink-700: #284234;
+  --ink-500: #5a6e61;
+  /* Cal y piedra (texto sobre oscuro) */
+  --mist-300: #c3c0b1;
+  --mist-100: #f3eee3;
+  --paper: #f6f1e7;
+  /* Acentos */
+  --portal: #d4865a;        /* barro cocido / terracota: acento principal */
+  --portal-deep: #b5603a;   /* terracota tostada (hover, texto acento sobre papel) */
+  --sky: #a9bfae;           /* neblina de montaña: acento frío secundario */
+  --blossom: #eba7bf;       /* maquilishuat: firma, solo en detalles */
+  --blossom-deep: #c4748f;
+  --basalt: #2c2a26;        /* piedra volcánica */
+  --ok: #8fc79e;
+  --warn: #e0b25e;
+  --bad: #e2806d;
+
+  /* Semánticos */
+  --surface: rgba(19, 35, 27, 0.95);          /* paneles sobre la escena o la foto */
+  --surface-solid: #13231b;
+  --surface-raised: rgba(243, 238, 227, 0.05);
+  --line: rgba(243, 238, 227, 0.12);
+  --line-strong: rgba(243, 238, 227, 0.22);
+  --text: var(--mist-100);
+  --text-muted: var(--mist-300);
+  --accent: var(--portal);
+  --accent-ink: #1a1009;                       /* texto sobre el acento */
+
+  /* Compatibilidad: nombres previos */
+  --glass: var(--surface);
+  --glass-strong: rgba(14, 26, 20, 0.96);
+  --glass-line: var(--line);
+  --font-instrument-serif: var(--font-brygada);
+  --font-inter-tight: var(--font-schibsted);
+
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 24px 60px -28px rgba(4, 10, 7, 0.7);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-ink-950: var(--ink-950);
+  --color-ink-900: var(--ink-900);
+  --color-ink-800: var(--ink-800);
+  --color-ink-700: var(--ink-700);
+  --color-ink-500: var(--ink-500);
+  --color-mist-300: var(--mist-300);
+  --color-mist-100: var(--mist-100);
+  --color-paper: var(--paper);
+  --color-portal: var(--portal);
+  --color-portal-deep: var(--portal-deep);
+  --color-sky: var(--sky);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  /* Nombres nuevos */
+  --color-pine: var(--ink-800);
+  --color-clay: var(--portal);
+  --color-clay-deep: var(--portal-deep);
+  --color-blossom: var(--blossom);
+  --color-blossom-deep: var(--blossom-deep);
+  --color-stone: var(--mist-300);
+  --color-basalt: var(--basalt);
+  --color-surface: var(--surface-solid);
+  --color-line: var(--line);
+  --font-display: var(--font-brygada);
+  --font-sans: var(--font-schibsted);
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--ink-950);
+  color: var(--mist-100);
+  font-family: var(--font-schibsted), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--blossom);
+  color: var(--ink-950);
+}
+
+.font-display {
+  font-family: var(--font-brygada), Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+/* Panel: superficie verde casi opaca con filete fino (antes, vidrio esmerilado) */
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 1.2rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: transform 0.25s var(--ease-out), background 0.2s, color 0.2s, border-color 0.2s;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.98); }
+.btn-primary {
+  background: var(--portal);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+}
+.btn-primary:hover { background: #df946a; }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--mist-100);
+}
+.btn-ghost:hover { background: var(--surface-raised); border-color: rgba(243, 238, 227, 0.36); }
+.btn-ghost[aria-pressed="true"] {
+  background: var(--mist-100);
+  border-color: var(--mist-100);
+  color: var(--ink-950);
+}
+/* Variante clara para fondos de papel */
+.btn-paper {
+  background: var(--paper);
+  color: var(--ink-950);
+  border: 1px solid transparent;
+}
+.btn-paper:hover { background: #fffaf0; }
+
+/* Antetítulo: en minúscula tipográfica, con la flor de maquilishuat como firma */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--portal);
+}
+.eyebrow::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--blossom);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+}
+.status-dot[data-status="available"] { background: var(--ok); }
+.status-dot[data-status="reserved"] { background: var(--warn); }
+.status-dot[data-status="sold"] { background: var(--bad); }
+
+:focus-visible {
+  outline: 2px solid var(--blossom);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Panel de la casa: selector segmentado (nombre propio: la landing tiene su propio .seg) ── */
+.view-seg,
+.floor-switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(243, 238, 227, 0.05);
+  border: 1px solid var(--line);
+}
+.view-seg__btn,
+.floor-switch__btn {
+  min-width: 0;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--mist-300);
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+}
+.floor-switch__btn { height: 1.95rem; font-size: 0.72rem; }
+.view-seg__btn:hover,
+.floor-switch__btn:hover { color: var(--mist-100); background: rgba(243, 238, 227, 0.04); }
+.view-seg__btn.is-on,
+.floor-switch__btn.is-on { background: var(--mist-100); color: var(--ink-950); font-weight: 600; }
+.view-seg__btn:focus-visible,
+.floor-switch__btn:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; }
+.level-label { letter-spacing: 0.01em !important; text-transform: none !important; }
+
+.room-tour-pos {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  top: 4.9rem;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 2rem);
+}
+@media (min-width: 640px) {
+  .room-tour-pos {
+    top: auto;
+    bottom: 1.5rem;
+    /* centrado en el área libre a la izquierda del panel (22rem + márgenes) */
+    left: calc((100vw - 22rem - 4rem) / 2);
+  }
+}
+.room-tour {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem 0.75rem 0.65rem;
+  border-radius: 18px;
+  width: min(30rem, calc(100vw - 2rem));
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.room-tour__main { display: flex; align-items: center; gap: 0.85rem; }
+/* Miniplano */
+.room-tour__map {
+  flex: none;
+  width: 4.6rem;
+  height: 3.4rem;
+  padding: 0.3rem;
+  border-radius: 10px;
+  background: rgba(243, 238, 227, 0.04);
+  border: 1px solid var(--line);
+}
+.room-tour__map rect {
+  fill: rgba(243, 238, 227, 0.08);
+  stroke: rgba(243, 238, 227, 0.28);
+  stroke-width: 0.06;
+  cursor: pointer;
+  transition: fill 0.3s, stroke 0.3s;
+}
+.room-tour__map rect:hover { fill: rgba(243, 238, 227, 0.2); }
+.room-tour__map rect.is-on { fill: var(--portal); stroke: var(--portal); }
+/* Texto */
+.room-tour__body { flex: 1; min-width: 0; }
+.room-tour__meta { font-size: 0.68rem; color: var(--mist-300); letter-spacing: 0.01em; white-space: nowrap; }
+.room-tour__meta span:first-child { color: var(--portal); font-weight: 600; }
+.room-tour__name { margin-top: 0.1rem; font-size: 1.3rem; line-height: 1.15; color: var(--mist-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-tour__dims { margin-top: 0.15rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: var(--mist-300); white-space: nowrap; }
+.room-tour__area { padding: 0.05rem 0.45rem; border-radius: 999px; background: rgba(212, 134, 90, 0.16); color: var(--portal); font-weight: 600; }
+/* Botones */
+.room-tour__nav { display: flex; align-items: center; gap: 0.3rem; flex: none; }
+.room-tour__btn {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--mist-100);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s var(--ease-out);
+}
+.room-tour__btn:hover { background: rgba(243, 238, 227, 0.08); border-color: var(--line-strong); }
+.room-tour__btn:active { transform: scale(0.94); }
+.room-tour__btn:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; }
+.room-tour__home { margin-left: 0.2rem; }
+.room-tour__home[aria-pressed="true"] { background: var(--mist-100); border-color: var(--mist-100); color: var(--ink-950); }
+/* Barra segmentada de avance */
+.room-tour__steps { display: flex; gap: 3px; }
+.room-tour__seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(243, 238, 227, 0.14);
+  transition: background-color 0.35s, transform 0.2s;
+  position: relative;
+}
+.room-tour__seg::after { content: ''; position: absolute; inset: -8px 0; } /* área táctil */
+.room-tour__seg:hover { background: rgba(243, 238, 227, 0.35); }
+.room-tour__seg.is-past { background: rgba(212, 134, 90, 0.45); }
+.room-tour__seg.is-on { background: var(--portal); }
+@media (max-width: 639px) {
+  .room-tour { padding: 0.55rem 0.6rem; }
+  .room-tour__map { width: 3.4rem; height: 2.6rem; }
+  .room-tour__name { font-size: 1.05rem; }
+  .room-tour__btn { width: 2.1rem; height: 2.1rem; }
+  .room-tour__home { display: none; }
+}
+
+/* ── Encabezado: fondo al hacer scroll en la landing, y contraste sobre secciones claras ── */
+.topbar { transition: background-color 0.35s var(--ease-out), backdrop-filter 0.35s, padding 0.35s var(--ease-out); }
+body[data-stage="showroom"][data-scrolled="true"] .topbar {
+  background: rgba(14, 26, 20, 0.94);
+  backdrop-filter: blur(12px) saturate(120%);
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  border-bottom: 1px solid var(--line);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+body[data-stage="showroom"][data-scrolled="true"][data-surface="light"] .topbar {
+  background: rgba(246, 241, 231, 0.88);
+  border-bottom-color: rgba(14, 26, 20, 0.1);
+  color: var(--ink-950);
+}
+/* Logo oscuro sobre secciones claras (el color del logo va en línea: se fuerza aquí). */
+body[data-stage="showroom"][data-surface="light"] .topbar__brand > span { color: var(--ink-950) !important; }
+body[data-stage="showroom"][data-surface="light"] .topbar__brand { filter: none !important; }
+
+/* Sobre la portada (sin scroll): degradado detrás del encabezado para que contraste con el video. */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -60px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 18, 14, 0.72) 0%, rgba(10, 18, 14, 0.35) 55%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+body[data-stage="showroom"]:not([data-scrolled="true"]) .topbar::before { opacity: 1; }
+/* El logo lleva al inicio: se comporta como enlace (cursor y un leve realce). */
+.topbar__brand { cursor: pointer; transition: opacity 0.2s; }
+.topbar__brand:hover { opacity: 0.85; }
+.topbar__brand:focus-visible { outline: 2px solid var(--blossom); outline-offset: 6px; border-radius: 6px; }

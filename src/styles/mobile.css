@@ -1,0 +1,73 @@
+/* ── Móvil y tabletas: zonas seguras, panel de la casa compacto, áreas táctiles y texto mínimo ──
+   Se carga después de globals.css y experience.css (layout): sus reglas sin capa ganan a las
+   utilidades de Tailwind y a las reglas base de igual especificidad. */
+/* El viewport usa viewport-fit=cover (layout): todo lo fijo suma env(safe-area-inset-*). */
+:root {
+  --sa-t: env(safe-area-inset-top, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px);
+  /* Panel de la casa en móvil: separación del borde inferior (FloorSwitch se apoya encima). */
+  --panel-bottom: calc(0.75rem + var(--sa-b, 0px));
+}
+
+/* Encabezado: bajo la barra de estado / muesca. */
+.topbar {
+  padding-top: calc(1rem + var(--sa-t, 0px));
+  padding-left: calc(1rem + var(--sa-l, 0px));
+  padding-right: calc(1rem + var(--sa-r, 0px));
+}
+@media (min-width: 640px) {
+  .topbar {
+    padding-top: calc(1.5rem + var(--sa-t, 0px));
+    padding-left: calc(2rem + var(--sa-l, 0px));
+    padding-right: calc(2rem + var(--sa-r, 0px));
+  }
+}
+body[data-stage="showroom"][data-scrolled="true"] .topbar { padding-top: calc(0.75rem + var(--sa-t, 0px)); }
+/* Logo: área táctil de 44 px sin cambiar el alto de la barra. */
+.topbar__brand { display: flex; align-items: center; min-height: 44px; margin-block: -4px; }
+
+/* Aviso breve: bajo el encabezado. */
+.notice-pos { top: calc(5rem + var(--sa-t, 0px)); }
+
+/* Recorrido por espacios (escritorio): abajo. En teléfonos y tabletas es una píldora (hero.css). */
+.room-tour-pos { top: auto; bottom: calc(1.5rem + var(--sa-b, 0px)); }
+.room-tour__meta { font-size: 0.75rem; }
+.room-tour__dims { font-size: 0.75rem; }
+.room-tour__btn { position: relative; }
+.room-tour__btn::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; }
+.room-tour__seg::after { inset: -12px 0; }
+@media (max-width: 639px) {
+  .room-tour__btn { width: 2.25rem; height: 2.25rem; }
+}
+
+/* Selector Maqueta / Plano / Medir: 44 px con el dedo. */
+@media (pointer: coarse) {
+  .view-seg__btn { height: 2.75rem; }
+}
+
+/* La hoja de la casa (teléfonos y tabletas en vertical, teléfonos en horizontal), el recorrido en
+   píldora y la píldora de plantas viven en src/styles/hero.css (sección "Visor en teléfonos y
+   tabletas"), con las mismas consultas que src/lib/layout.ts. */
+/* Teléfono en horizontal (poca altura): panel a la derecha a toda la altura, compacto y con scroll. */
+@media (min-width: 640px) and (max-height: 540px) {
+  .topbar { padding-top: calc(0.75rem + var(--sa-t, 0px)); padding-bottom: 0.75rem; }
+  body:not([data-stage="showroom"]) .topbar nav { display: none; }
+}
+
+/* En el visor no se hace zoom de página con dos dedos (el pellizco es de la maqueta): si no, un
+   pellizco sobre un panel agranda toda la interfaz. */
+html:has(body[data-stage="space"]),
+html:has(body[data-stage="plan"]),
+body:is([data-stage="space"], [data-stage="plan"]) :is(.topbar, .space-panel, .room-tour-pos, .floor-nav, [role="dialog"]),
+body:is([data-stage="space"], [data-stage="plan"]) :is(.topbar, .space-panel, .room-tour-pos, .floor-nav, [role="dialog"]) * { touch-action: pan-x pan-y; }
+
+/* Selector de idioma de la barra: 44 px de área táctil por opción (la cápsula mide 44 de alto). */
+.lswitch--bar .lswitch__opt::after { content: ''; position: absolute; inset: -5px -3px; border-radius: 999px; }
+
+/* Táctil en pantallas medianas: migas y "Volver" del panel a 44 px. */
+@media (pointer: coarse) {
+  .topbar nav button { min-height: 2.75rem; }
+  .space-panel > .btn-primary + button { min-height: 2.75rem; }
+}

@@ -1,0 +1,66 @@
+/* ── Selector de idioma ES / EN ──────────────────────────────────
+   Cápsula pino con filete fino (como el botón de menú); la opción activa es una pastilla de cal
+   que se desliza. Sin brillos. Sobre secciones de papel se invierte. */
+.lswitch { display: inline-flex; align-items: center; gap: 0.75rem; pointer-events: auto; }
+.lswitch__track {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink-950) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mist-100) 18%, transparent);
+}
+.lswitch__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--mist-100);
+  transition: transform 0.45s var(--ease-out);
+}
+.lswitch[data-locale="en"] .lswitch__thumb { transform: translateX(100%); }
+.lswitch__opt {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--mist-300);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.25s;
+}
+.lswitch__opt:hover { color: var(--mist-100); }
+.lswitch__opt.is-on { color: var(--ink-950); }
+.lswitch__opt:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; }
+
+/* Barra superior: mismo alto que el CTA y el botón de menú (2.75rem). */
+.lswitch--bar .lswitch__track { height: 2.75rem; }
+.lswitch--bar .lswitch__opt { min-width: 2.35rem; padding: 0 0.6rem; font-size: 0.72rem; letter-spacing: 0.08em; }
+
+/* Hoja del menú móvil: nombres completos, encima de la lista (abajo queda el lanzador del asesor).
+   Con más especificidad que `.lnav-sheet a` (los enlaces grandes de la hoja). */
+.lswitch--sheet { display: flex; width: 100%; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.lswitch__label { font-size: 0.8rem; font-weight: 500; color: var(--mist-300); }
+.lnav-sheet .lswitch--sheet .lswitch__opt { display: grid; place-items: center; gap: 0; min-width: 6.25rem; height: 2.75rem; padding: 0 1rem; font-family: var(--font-schibsted), system-ui, sans-serif; font-size: 0.95rem; line-height: 1; }
+
+/* Sobre secciones claras (papel de cal) en la landing. */
+body[data-stage="showroom"][data-surface="light"] .topbar .lswitch__track {
+  background: rgba(246, 241, 231, 0.7);
+  border-color: rgba(14, 26, 20, 0.12);
+}
+body[data-stage="showroom"][data-surface="light"] .topbar .lswitch__thumb { background: var(--ink-950); }
+body[data-stage="showroom"][data-surface="light"] .topbar .lswitch__opt { color: rgba(14, 26, 20, 0.66); }
+body[data-stage="showroom"][data-surface="light"] .topbar .lswitch__opt:hover { color: var(--ink-950); }
+body[data-stage="showroom"][data-surface="light"] .topbar .lswitch__opt.is-on { color: var(--mist-100); }
+
+/* Mientras la hoja del menú móvil está abierta, el selector de la barra cede su lugar al de la hoja. */
+.lswitch.is-covered { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lswitch__thumb { transition: none; }
+}

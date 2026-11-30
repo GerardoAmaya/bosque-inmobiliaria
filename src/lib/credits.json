@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "dollhouse-a",
+    "use": "Modelo Ceiba (maqueta)",
+    "title": "apartment floor plan",
+    "url": "https://sketchfab.com/3d-models/apartment-floor-plan-2e85bf66e2dd4d48b683d6843e040a2b",
+    "author": "SrMonteiro",
+    "authorUrl": "https://sketchfab.com/crispimrafael",
+    "license": {
+      "slug": "by",
+      "name": "CC Attribution",
+      "url": "http://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "slug": "dollhouse-floor",
+    "use": "Modelo Maquilishuat (maqueta)",
+    "title": "Apartment Floor Plan",
+    "url": "https://sketchfab.com/3d-models/apartment-floor-plan-f26d324342a04991878261f334c6349a",
+    "author": "SrMonteiro",
+    "authorUrl": "https://sketchfab.com/crispimrafael",
+    "license": {
+      "slug": "by",
+      "name": "CC Attribution",
+      "url": "http://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  {
+    "slug": "apt-open",
+    "use": "Modelo Olivo (maqueta)",
+    "title": "Apartamento",
+    "url": "https://sketchfab.com/3d-models/apartamento-77e965e2d3244bd58c476ca96baf387e",
+    "author": "SrMonteiro",
+    "authorUrl": "https://sketchfab.com/crispimrafael",
+    "license": {
+      "slug": "by",
+      "name": "CC Attribution",
+      "url": "http://creativecommons.org/licenses/by/4.0/"
+    }
+  }
+]

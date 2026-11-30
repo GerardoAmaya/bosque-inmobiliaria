@@ -1,0 +1,402 @@
+/* ── Piezas de la experiencia 3D (etiquetas sobre la escena, portal, loader) ── */
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(8, 16, 12, 0.5) 100%),
+    linear-gradient(to top, rgba(8, 16, 12, 0.5), transparent 32%);
+}
+
+/* Logo en la barra superior: sombra suave para que se lea sobre la foto de día */
+.topbar__brand {
+  filter: drop-shadow(0 1px 10px rgba(6, 12, 9, 0.55));
+}
+
+/* ── Portal ─────────────────────────────────────────────────────── */
+.portal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  background: var(--ink-950);
+  pointer-events: none;
+}
+/* Textura discreta: curvas de nivel muy tenues, como un plano topográfico */
+.portal-veil__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-radial-gradient(ellipse 120% 90% at 50% 120%, transparent 0 46px, rgba(243, 238, 227, 0.035) 46px 47px),
+    radial-gradient(ellipse 80% 70% at 50% 55%, var(--ink-800), transparent 75%);
+  animation: veil-breathe 3.2s ease-in-out infinite;
+}
+@keyframes veil-breathe { 50% { opacity: 0.75; } }
+.portal-veil__label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  opacity: 0;
+}
+.portal-veil__label .font-display {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  line-height: 1;
+  color: var(--mist-100);
+}
+.portal-ring {
+  position: fixed;
+  z-index: 71;
+  width: 0;
+  height: 0;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  border: 1.5px solid rgba(243, 238, 227, 0.7);
+}
+
+/* ── Loader ─────────────────────────────────────────────────────── */
+.loader-mark {
+  animation: loader-rise 1.6s var(--ease-out) both;
+}
+@keyframes loader-rise { from { opacity: 0; transform: translateY(8px); } }
+.loader-bar {
+  --p: 0;
+  position: relative;
+  width: 180px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(243, 238, 227, 0.12);
+  overflow: hidden;
+}
+.loader-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--portal);
+  transform-origin: left;
+  transform: scaleX(calc(var(--p) / 100));
+  transition: transform 0.3s var(--ease-out);
+}
+/* Anillo previo (por si algún componente aún lo usa) */
+.loader-ring {
+  --p: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle, var(--ink-950) 60%, transparent 61.5%),
+    conic-gradient(var(--portal) calc(var(--p) * 1%), rgba(243, 238, 227, 0.1) 0);
+}
+
+/* ── Etiquetas sobre la torre ───────────────────────────────────── */
+.unit-tag {
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font: 600 11px/1 var(--font-schibsted), sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ink-950);
+  background: var(--ok);
+  white-space: nowrap;
+  transform: translateY(-4px);
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+}
+.unit-tag[data-status="reserved"] { background: var(--warn); }
+.unit-tag[data-status="sold"] { background: var(--bad); opacity: 0.7; }
+.unit-tag.is-hover { transform: translateY(-8px) scale(1.15); box-shadow: 0 6px 18px rgba(6, 12, 9, 0.45); }
+
+.amenity-pin {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border-radius: 8px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  color: var(--mist-100);
+  font: 500 12px/1 var(--font-schibsted), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s var(--ease-out);
+}
+.amenity-pin:hover { border-color: var(--portal); transform: scale(1.06); }
+.amenity-pin__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--portal);
+  box-shadow: 0 0 0 4px rgba(212, 134, 90, 0.25);
+  animation: pin-pulse 1.8s ease-out infinite;
+}
+@keyframes pin-pulse { 70% { box-shadow: 0 0 0 10px rgba(212, 134, 90, 0); } 100% { box-shadow: 0 0 0 0 rgba(212, 134, 90, 0); } }
+
+/* ── Puntos de cuarto sobre la maqueta ───────────────────────────── */
+.room-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--mist-100);
+  border: 4px solid var(--portal);
+  box-shadow: 0 2px 10px rgba(6, 12, 9, 0.45);
+  cursor: pointer;
+}
+.room-dot__pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(243, 238, 227, 0.85);
+  animation: dot-pulse 2.2s ease-out infinite;
+}
+@keyframes dot-pulse { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+.room-dot__label {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line);
+  color: var(--mist-100);
+  font: 600 12px/1.2 var(--font-schibsted), sans-serif;
+  white-space: nowrap;
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s var(--ease-out);
+}
+.room-dot__label em { font-style: normal; font-weight: 500; font-size: 11px; color: var(--mist-300); }
+.room-dot:hover .room-dot__label,
+.room-dot:focus-visible .room-dot__label,
+.room-dot.is-active .room-dot__label { opacity: 1; transform: translate(-50%, 0); }
+
+/* ── Plano 2D ───────────────────────────────────────────────────── */
+/* (Clase propia: la landing tiene su propio .plan-label y lo pisaba.) */
+.room-plan-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(14, 26, 20, 0.8);
+  color: var(--mist-100);
+  font: 600 11px/1.2 var(--font-schibsted), sans-serif;
+  white-space: nowrap;
+  text-align: center;
+  cursor: default;
+  pointer-events: none;
+}
+.room-plan-label span { font-weight: 500; color: var(--mist-300); font-size: 10px; }
+.room-plan-label em { font-style: normal; color: var(--portal); font-size: 10px; }
+/* Ocultas por chocar con otra (ver useDeclutter en SpaceWorld). */
+.room-plan-label[data-hidden] { visibility: hidden; }
+
+.dim-label {
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  background: rgba(14, 26, 20, 0.88);
+  color: var(--mist-100);
+  font: 600 11px/1.2 var(--font-schibsted), sans-serif;
+  white-space: nowrap;
+}
+.dim-label.is-accent { background: var(--portal); color: var(--accent-ink); font-size: 13px; }
+
+.floor-rail::-webkit-scrollbar { width: 4px; }
+.floor-rail::-webkit-scrollbar-thumb { background: rgba(243, 238, 227, 0.15); border-radius: 4px; }
+
+.core-tag {
+  padding: 0.2rem 0.5rem;
+  border-radius: 5px;
+  background: rgba(14, 26, 20, 0.78);
+  color: var(--mist-300);
+  font: 500 10px/1 var(--font-schibsted), sans-serif;
+  white-space: nowrap;
+}
+
+/* Velo del hero: degradado verde noche a la izquierda para que el texto contraste siempre */
+.hero-scrim {
+  background: linear-gradient(90deg, rgba(10, 19, 14, 0.92) 0%, rgba(10, 19, 14, 0.78) 38%, rgba(10, 19, 14, 0.32) 70%, transparent 100%);
+}
+@media (max-width: 639px) {
+  .hero-scrim { background: linear-gradient(0deg, rgba(10, 19, 14, 0.95) 0%, rgba(10, 19, 14, 0.8) 45%, transparent 75%); }
+}
+.hero-text h1,
+.hero-text p { text-shadow: 0 2px 18px rgba(4, 10, 7, 0.45); }
+
+/* ── Estudio: fondo detrás del canvas (transparente). Verde de bosque, más claro de día ── */
+body {
+  background: radial-gradient(ellipse 70% 60% at 62% 38%, #22392d 0%, #13231b 48%, #09120d 100%);
+  transition: background 0.8s;
+}
+body[data-time="day"] {
+  background: radial-gradient(ellipse 70% 60% at 62% 38%, #4a6152 0%, #2a3f32 50%, #15231b 100%);
+}
+body[data-time="sunset"] {
+  background: radial-gradient(ellipse 70% 60% at 62% 38%, #4a3a2e 0%, #24241c 48%, #0f140f 100%);
+}
+body[data-time="night"] {
+  background: radial-gradient(ellipse 70% 60% at 62% 38%, #1f3529 0%, #11201a 48%, #070e0a 100%);
+}
+
+/* ── Rótulo de cada maqueta en la sala ── */
+.model-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 10px;
+  background: rgba(14, 26, 20, 0.9);
+  border: 1px solid var(--line);
+  color: var(--mist-100);
+  white-space: nowrap;
+  text-align: center;
+  transition: transform 0.3s var(--ease-out), border-color 0.3s;
+}
+.model-tag strong { font: 500 22px/1 var(--font-brygada), Georgia, serif; letter-spacing: -0.015em; }
+.model-tag span { font: 500 11px/1.3 var(--font-schibsted), sans-serif; color: var(--mist-300); }
+.model-tag em { font: 600 11px/1.3 var(--font-schibsted), sans-serif; font-style: normal; color: var(--portal); }
+.model-tag.is-hover { transform: translateY(-6px) scale(1.06); border-color: var(--mist-100); }
+
+/* ── Portada con render fotorrealista ── */
+.street-hero {
+  /* Ocupa su sección (la primera de la landing); el resto de la página se desplaza debajo. */
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #0b0e13;
+}
+.street-hero__layer {
+  position: absolute;
+  will-change: transform;
+}
+/* Capas del video/foto y vaivén de respaldo: ver src/styles/hero.css */
+.street-spot {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  z-index: 2;
+}
+.street-spot__dot {
+  order: 2;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  position: relative;
+  background: var(--accent);
+  border: 3px solid var(--mist-100);
+}
+/* Anillo que se abre y se apaga (sin resplandor). */
+.street-spot__dot::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  border: 1.5px solid var(--mist-100);
+  opacity: 0;
+  animation: spot-ring 2.4s ease-out infinite;
+}
+.street-spot.is-active .street-spot__dot { background: var(--blossom); }
+@keyframes spot-ring {
+  0% { transform: scale(0.8); opacity: 0.8; }
+  80%, 100% { transform: scale(1.9); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street-spot__dot::after { animation: none; }
+}
+.street-spot__card {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.55rem 0.9rem;
+  border-radius: 14px;
+  background: var(--glass-strong);
+  border: 1px solid var(--line-strong);
+  color: var(--mist-100);
+  white-space: nowrap;
+  transform: translateY(6px) scale(0.96);
+  opacity: 0.92;
+  transition: transform 0.3s var(--ease-out), opacity 0.3s, border-color 0.3s;
+}
+.street-spot__card strong { font: 400 22px/1 var(--font-instrument-serif), Georgia, serif; }
+.street-spot__card span { font: 500 11px/1.3 var(--font-inter-tight), sans-serif; color: var(--mist-300); }
+.street-spot__card em { font: 600 11px/1.3 var(--font-inter-tight), sans-serif; font-style: normal; color: var(--portal); }
+.street-spot:hover .street-spot__card,
+.street-spot:focus-visible .street-spot__card,
+.street-spot.is-active .street-spot__card { transform: translateY(0) scale(1.04); opacity: 1; border-color: var(--accent); }
+.street-highlight {
+  position: absolute;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent) 18%, var(--accent) 82%, transparent);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s, transform 0.3s var(--ease-out);
+  pointer-events: none;
+}
+.street-highlight.is-on { opacity: 1; transform: translateY(0); }
+@media (max-width: 639px) {
+  .street-spot__card { display: none; }
+  .street-spot.is-active .street-spot__card { display: flex; }
+}
+
+/* Puntos cerca del borde derecho: la tarjeta se abre hacia la izquierda para no cortarse. */
+.street-spot.is-edge .street-spot__card { align-self: flex-end; margin-right: -12px; }
+.street-spot.is-edge { align-items: flex-end; transform: translate(calc(-100% + 8px), -100%); }
+
+/* ── Móvil: áreas táctiles y texto mínimo (12 px) en las etiquetas sobre la escena ── */
+/* Puntos de cuarto y de las casas de la portada: 18/16 px a la vista, 44 px al dedo. */
+.room-dot::after { content: ''; position: absolute; inset: -13px; border-radius: 999px; }
+/* (El área extra va en el punto, no en el botón: con la tarjeta abierta el botón es más grande.) */
+.street-spot__dot::before { content: ''; position: absolute; inset: -17px; border-radius: 999px; }
+.room-dot__label em,
+.street-spot__card span,
+.street-spot__card em,
+.model-tag span,
+.model-tag em { font-size: 12px; }
+.room-plan-label { font-size: 12px; }
+.room-plan-label span,
+.room-plan-label em { font-size: 11.5px; }
+/* Teléfonos y tabletas: solo el nombre del cuarto; las medidas al tocar la etiqueta. */
+@media (max-width: 639px), (max-width: 1023px) and (orientation: portrait), (min-width: 640px) and (max-height: 540px) and (orientation: landscape) {
+  .room-plan-label { position: relative; padding: 0.25rem 0.45rem; cursor: pointer; pointer-events: auto; }
+  /* Área táctil de 44 px de alto sin agrandar la etiqueta. */
+  .room-plan-label::after { content: ''; position: absolute; inset: -11px -4px; }
+  .room-plan-label span,
+  .room-plan-label em { display: none; }
+  .room-plan-label.is-open { z-index: 1; outline: 1px solid var(--accent); }
+  .room-plan-label.is-open span,
+  .room-plan-label.is-open em { display: block; }
+}
+.dim-label { font-size: 12px; }
+.dim-label.is-accent { font-size: 13px; }
+/* En móvil la tarjeta del punto activo se muestra (primer toque) y debe caber entre los bordes. */
+@media (max-width: 639px) {
+  .street-spot__card { max-width: calc(100vw - 2rem); }
+}
+/* Horizontal de poca altura: igual que en teléfono, solo la tarjeta del punto activo (si no,
+   las tres tarjetas chocan con el encabezado). */
+@media (max-height: 540px) {
+  .street-spot__card { display: none; }
+  .street-spot.is-active .street-spot__card { display: flex; }
+}

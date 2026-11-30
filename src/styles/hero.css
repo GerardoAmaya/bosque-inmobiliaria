@@ -1,0 +1,377 @@
+/* ── Portada en video y entrada cinematográfica (StreetHero, CinematicVeil) ──
+   Solo usa los tokens de globals.css (colores y curvas), sin colores propios. */
+
+/* Una capa por hora (noche/día): foto fija debajo, video encima. Cambiar de hora es un fundido. */
+.street-hero__frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+.street-hero__frame.is-on { opacity: 1; }
+.street-hero__img,
+.street-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+/* El video aparece cuando ya se reproduce (su primer cuadro es la misma foto: el cambio no se nota). */
+.street-hero__video { opacity: 0; transition: opacity 0.6s ease; }
+.street-hero__video.is-ready { opacity: 1; }
+
+/* ── Intro (una vez por sesión) ── La calle queda oculta mientras corre el video del intro. */
+.street-hero[data-intro='playing'] .street-hero__frame { opacity: 0; transition: none; }
+/* Al terminar el intro la calle aparece al instante debajo (es el mismo cuadro) y el intro se desvanece. */
+.street-hero[data-intro-end] .street-hero__frame { transition: none !important; }
+.street-hero__intro {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+}
+.street-hero__intro.is-on { opacity: 1; }
+.street-hero__intro.is-out { opacity: 0; transition: opacity 0.35s ease; }
+/* Sin intro: entrada corta de la foto (escala 1.08 → 1 y fundido). */
+.street-hero[data-reveal] .street-hero__frame.is-on { animation: hero-reveal 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hero-reveal {
+  from { opacity: 0; transform: scale(1.08); }
+  to { opacity: 1; transform: none; }
+}
+/* Puntos: ocultos durante el intro; luego aparecen escalonados (--i = orden). */
+.street-hero[data-intro='playing'] .street-spot,
+.street-hero[data-intro='playing'] .street-highlight { visibility: hidden; }
+.street-hero[data-intro='done'] .street-spot { animation: spot-in 0.7s var(--ease-out) both; animation-delay: calc(0.1s + var(--i, 0) * 0.12s); }
+.street-hero[data-reveal] .street-spot { animation-delay: calc(0.9s + var(--i, 0) * 0.12s); }
+@keyframes spot-in {
+  from { opacity: 0; scale: 0.6; }
+  to { opacity: 1; scale: 1; }
+}
+
+/* Sin video: un vaivén lento sobre la foto fija para que la portada no quede inmóvil. */
+.street-hero__layer.is-drifting { animation: street-drift 26s ease-in-out infinite alternate; }
+@keyframes street-drift {
+  from { transform: scale(1.02) translate3d(0.6%, 0.3%, 0); }
+  to { transform: scale(1.08) translate3d(-1.2%, -0.6%, 0); }
+}
+
+/* Los puntos aparecen cuando ya tienen posición (llega por fetch y luego cuadro a cuadro). */
+.street-spot:not([data-placed]),
+.street-hero__layer:has(.street-spot:not([data-placed])) .street-highlight { visibility: hidden; }
+
+/* Entrando a una casa: los puntos y tarjetas se apagan enseguida (la imagen sigue acercándose). */
+.street-hero__layer.is-leaving .street-spot,
+.street-hero__layer.is-leaving .street-highlight { opacity: 0 !important; transition: opacity 0.2s ease !important; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .street-hero__layer.is-drifting { animation: none; }
+  .street-hero[data-reveal] .street-hero__frame.is-on,
+  .street-hero[data-intro='done'] .street-spot { animation: none; }
+  .street-hero__frame,
+  .street-hero__video { transition-duration: 0.01s; }
+}
+
+/* ── Velo cinematográfico: video del vuelo a la casa → maqueta 3D ── */
+.cine-veil {
+  position: fixed;
+  inset: 0;
+  /* Sobre la barra superior y los paneles; bajo el portal (70), avisos (75) y el cargador (80). */
+  z-index: 65;
+  overflow: hidden;
+  background: var(--ink-950);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+}
+/* Sin video: fundido algo más lento al fondo, mientras la portada se acerca a la casa. */
+.cine-veil:not([data-clip]) { transition-duration: 0.3s, 0s; transition-delay: 0s, 0.3s; }
+.cine-veil[data-phase='playing'][data-started],
+.cine-veil[data-phase='covered'] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.24s ease, visibility 0s;
+}
+/* Relevo: el último cuadro (cenital) se funde con la maqueta, que está en el mismo encuadre. */
+.cine-veil[data-phase='revealing'] {
+  opacity: 0;
+  visibility: visible;
+  transition: opacity 0.42s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.42s;
+}
+.cine-veil__media { position: absolute; inset: 0; }
+.cine-veil__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Mismo recorte que la portada (useCoverBox): centrado; en móvil, foco en las casas. */
+  object-position: 50% 50%;
+}
+@media (max-width: 639px) {
+  .cine-veil__video { object-position: 72% 50%; }
+}
+
+.cine-veil__label {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(2.5rem, 9vh, 5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  transform: translate(-50%, 10px);
+  opacity: 0;
+  color: var(--mist-100);
+  text-align: center;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+  pointer-events: none;
+}
+.cine-veil__label.is-on { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.25s; }
+.cine-veil__label .font-display { font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1; }
+.cine-veil__hint { font-size: 0.75rem; letter-spacing: 0.08em; color: var(--mist-300); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cine-veil,
+  .cine-veil__label { transition-duration: 0.01s !important; }
+}
+
+/* ── Casas de dos plantas: navegador de plantas ("ascensor", FloorSwitch) ── */
+.floor-nav {
+  position: fixed;
+  z-index: 30;
+  left: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  animation: floor-nav-in 0.6s var(--ease-out) 0.3s both;
+}
+@keyframes floor-nav-in {
+  from { opacity: 0; translate: -12px 0; }
+}
+.floor-nav__thumb {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 4px;
+  height: calc((100% - 8px) / 2);
+  border-radius: var(--radius-sm);
+  background: var(--mist-100);
+  transition: transform 0.5s var(--ease-out);
+}
+.floor-nav__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 10.5rem;
+  padding: 0.65rem 0.95rem 0.65rem 0.7rem;
+  border-radius: var(--radius-sm);
+  color: var(--mist-300);
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  transition: color 0.3s var(--ease-out);
+}
+.floor-nav__btn:hover { color: var(--mist-100); }
+.floor-nav__btn.is-on { color: var(--ink-950); }
+.floor-nav__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.floor-nav__n {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: background-color 0.3s var(--ease-out), border-color 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+.floor-nav__btn.is-on .floor-nav__n { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .floor-nav { animation: none; }
+  .floor-nav__thumb { transition-duration: 0.01s; }
+}
+
+.level-label {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  color: var(--mist-100);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ── Móvil: zonas seguras y áreas táctiles ── */
+.floor-nav { left: calc(2rem + var(--sa-l, 0px)); }
+.level-label { font-size: 0.75rem; }
+.cine-veil__label { bottom: calc(clamp(2.5rem, 9vh, 5rem) + var(--sa-b, 0px)); }
+
+/* ══ Visor en teléfonos y tabletas ══════════════════════════════════════════════════════════
+   Mismas consultas que src/lib/layout.ts:
+     compact     (max-width: 639px), (max-width: 1023px) and (orientation: portrait)
+     phone-land  (min-width: 640px) and (max-height: 540px) and (orientation: landscape)
+   La maqueta manda: hoja de la casa plegable, recorrido en una píldora y plantas en otra. El
+   Director encuadra la maqueta en el hueco que queda (ViewerInsets). */
+
+/* Hoja de la casa (compartida). */
+.space-sheet {
+  position: fixed;
+  z-index: 30;
+  padding: 0.3rem 0.95rem 0.85rem;
+  border-radius: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.space-sheet::-webkit-scrollbar { display: none; }
+/* El asa recibe el gesto (no la página ni el pellizco de la maqueta). */
+body .space-sheet .space-sheet__grab { touch-action: none !important; }
+.space-sheet__grab {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.3rem 0 0.1rem;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+.space-sheet__grab:focus-visible { outline: 2px solid var(--blossom); outline-offset: 2px; border-radius: 12px; }
+.space-sheet__grip { display: block; width: 2.25rem; height: 4px; margin: 0 auto 0.5rem; border-radius: 999px; background: var(--line-strong); }
+.space-sheet__head { display: flex; align-items: center; gap: 0.6rem; min-height: 2.25rem; }
+.space-sheet__name { font-size: 1.5rem; line-height: 1; color: var(--mist-100); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.space-sheet__price { margin-left: auto; display: flex; align-items: baseline; gap: 0.3rem; flex: none; font-size: 0.75rem; color: var(--mist-300); }
+.space-sheet__price .font-display { font-size: 1.15rem; line-height: 1; color: var(--mist-100); }
+.space-sheet__chev { flex: none; color: var(--mist-300); transition: transform 0.3s var(--ease-out); }
+.space-sheet[data-expanded='true'] .space-sheet__chev { transform: rotate(180deg); }
+.space-sheet__seg { margin-top: 0.55rem; }
+.space-sheet__hint { margin-top: 0.45rem; font-size: 0.75rem; line-height: 1.35; color: var(--accent); }
+.space-sheet__more { overflow: hidden; }
+.space-sheet__inner { display: flex; flex-direction: column; gap: 0.4rem; padding-top: 0.85rem; }
+.space-sheet__inner .eyebrow { font-size: 0.75rem; }
+.space-sheet__avail,
+.space-sheet__specs,
+.space-sheet__levels { font-size: 0.8rem; line-height: 1.5; color: var(--mist-300); }
+.space-sheet__actions { display: flex; align-items: stretch; gap: 0.6rem; margin-top: 0.4rem; }
+.space-sheet__actions .btn { flex: 1; min-height: 2.75rem; white-space: normal; line-height: 1.15; }
+.space-sheet__back { flex: none; min-height: 2.75rem; padding: 0 0.4rem; font-size: 0.8rem; line-height: 1.25; color: var(--mist-300); }
+.space-sheet__back:hover { color: var(--mist-100); }
+
+/* Recorrido en píldora: ‹ nombre · m² › (y "toda la casa"). */
+.room-tour.room-tour--pill {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem;
+  width: auto;
+  max-width: min(26rem, calc(100vw - 1.5rem - var(--sa-l, 0px) - var(--sa-r, 0px)));
+  padding: 0.25rem;
+  border-radius: 999px;
+}
+.room-tour--pill .room-tour__btn { flex: none; width: 2.5rem; height: 2.5rem; }
+.room-tour--pill .room-tour__home { margin-left: 0; }
+.room-tour__line { flex: 1; min-width: 0; padding: 0 0.3rem; font-size: 0.85rem; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mist-100); }
+.room-tour__line-name { font-weight: 600; }
+.room-tour__line-area { color: var(--accent); font-weight: 600; }
+.room-tour-pos--pill { transition: opacity 0.25s ease, translate 0.25s var(--ease-out); }
+/* Con la hoja expandida la píldora se aparta (la ficha manda un momento). */
+html[data-sheet='open'] .room-tour-pos--pill { opacity: 0; translate: 0 8px; pointer-events: none; }
+
+/* Plantas en píldora: Planta | 2 | 1. */
+.floor-nav.floor-nav--pill {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 3px 3px 3px 0.7rem;
+  border-radius: 999px;
+  transform: none;
+  animation-name: floor-pill-in;
+}
+@keyframes floor-pill-in {
+  from { opacity: 0; }
+}
+.floor-nav__cap { font-size: 0.72rem; font-weight: 600; color: var(--mist-300); margin-right: 0.3rem; }
+.floor-nav__track { position: relative; display: flex; }
+.floor-nav--pill .floor-nav__thumb { inset: 0 auto 0 0; width: 50%; height: auto; border-radius: 999px; }
+.floor-nav--pill .floor-nav__btn { min-width: 0; padding: 0; border-radius: 999px; }
+.floor-nav--pill .floor-nav__n { width: 2.75rem; height: 2.75rem; border: 0; border-radius: 999px; font-size: 1.05rem; }
+.floor-nav--pill .floor-nav__btn.is-on .floor-nav__n { background: transparent; color: var(--ink-950); }
+
+/* compact: hoja abajo, píldoras arriba (plantas) y sobre la hoja (recorrido). */
+@media (max-width: 639px), (max-width: 1023px) and (orientation: portrait) {
+  .space-sheet {
+    left: calc(0.75rem + var(--sa-l, 0px));
+    right: calc(0.75rem + var(--sa-r, 0px));
+    bottom: calc(0.75rem + var(--sa-b, 0px));
+    max-width: 34rem;
+    margin-inline: auto;
+    max-height: calc(100svh - 5.5rem - var(--sa-t, 0px) - var(--sa-b, 0px));
+  }
+  .room-tour-pos.room-tour-pos--pill {
+    top: auto;
+    left: 50%;
+    bottom: calc(var(--sheet-h, 7.5rem) + 1.25rem + var(--sa-b, 0px));
+    transform: translateX(-50%);
+  }
+  .floor-nav.floor-nav--pill {
+    left: calc(0.75rem + var(--sa-l, 0px));
+    top: calc(4.1rem + var(--sa-t, 0px));
+    bottom: auto;
+  }
+}
+
+/* Tabletas en vertical: más aire. */
+@media (min-width: 640px) and (max-width: 1023px) and (orientation: portrait) {
+  .space-sheet { bottom: calc(1.25rem + var(--sa-b, 0px)); padding: 0.4rem 1.25rem 1.1rem; }
+  .space-sheet__name { font-size: 1.85rem; }
+  .space-sheet__price .font-display { font-size: 1.35rem; }
+  .room-tour-pos.room-tour-pos--pill { bottom: calc(var(--sheet-h, 8rem) + 2rem + var(--sa-b, 0px)); }
+  .floor-nav.floor-nav--pill { left: calc(2rem + var(--sa-l, 0px)); top: calc(5.25rem + var(--sa-t, 0px)); }
+}
+/* phone-land: hoja a la derecha (compacta), recorrido abajo en el hueco, plantas arriba a la izquierda. */
+@media (min-width: 640px) and (max-height: 540px) and (orientation: landscape) {
+  .space-sheet {
+    top: calc(3.9rem + var(--sa-t, 0px));
+    right: calc(0.75rem + var(--sa-r, 0px));
+    width: min(19rem, 40vw);
+    max-height: calc(100svh - 4.65rem - var(--sa-t, 0px) - var(--sa-b, 0px));
+  }
+  .space-sheet__grip { display: none; }
+  .room-tour-pos.room-tour-pos--pill {
+    top: auto;
+    left: calc((100vw - min(19rem, 40vw) - 0.75rem - var(--sa-r, 0px) + var(--sa-l, 0px)) / 2);
+    bottom: calc(0.6rem + var(--sa-b, 0px));
+    transform: translateX(-50%);
+  }
+  html[data-sheet='open'] .room-tour-pos--pill { opacity: 1; translate: none; pointer-events: auto; }
+  .room-tour.room-tour--pill { max-width: calc(100vw - min(19rem, 40vw) - 2.5rem - var(--sa-l, 0px) - var(--sa-r, 0px)); }
+  .floor-nav.floor-nav--pill { left: calc(0.75rem + var(--sa-l, 0px)); top: calc(3.9rem + var(--sa-t, 0px)); bottom: auto; }
+}
+/* Teléfonos bajos (iPhone SE): hoja y píldora más apretadas para que la maqueta gane alto. */
+@media (max-width: 639px) and (max-height: 700px) {
+  .space-sheet { padding: 0.15rem 0.8rem 0.6rem; bottom: calc(0.5rem + var(--sa-b, 0px)); }
+  .space-sheet__grip { margin-bottom: 0.3rem; }
+  .space-sheet__name { font-size: 1.3rem; }
+  .space-sheet__seg { margin-top: 0.4rem; }
+  .room-tour-pos.room-tour-pos--pill { bottom: calc(var(--sheet-h, 7rem) + 0.85rem + var(--sa-b, 0px)); }
+  .floor-nav.floor-nav--pill { top: calc(3.85rem + var(--sa-t, 0px)); }
+}
