@@ -259,8 +259,13 @@ for (const run of runs) {
   const vids = await p.evaluate(() => [...document.querySelectorAll('video')].map((v) => (v.currentSrc || v.src).split('/').pop()).filter(Boolean));
   const phone = Math.min(run.w, run.h) < 600;
   if (vids.length) {
-    const big = vids.filter((v) => /-2560\.mp4$/.test(v) || (phone && !/-mobile\.mp4$/.test(v)));
-    report(tag, big.length ? 'FAIL' : 'PASS', phone ? 'portada: variante -mobile del video' : 'portada: sin variante 2560 en pantalla táctil', vids.join(', '));
+    // Portada compacta (vertical): franja 4:3 → base 1600 si (ancho/0.75)·DPR > 1100, si no -mobile.
+    // Horizontal en teléfono: -mobile. Nunca 2560 en pantallas táctiles.
+    const compact = !run.land && run.w <= 834;
+    const drawn = (run.w / 0.75) * run.dpr;
+    const want = compact ? (drawn > 1100 ? /night\.mp4$/ : /-mobile\.mp4$/) : phone ? /-mobile\.mp4$/ : /night(-mobile)?\.mp4$/;
+    const bad = vids.filter((v) => /^(hero|intro)-/.test(v) && !want.test(v));
+    report(tag, bad.length ? 'FAIL' : 'PASS', `portada: variante del video adecuada (${compact ? `franja, ${Math.round(drawn)} px físicos` : phone ? 'teléfono horizontal' : 'tableta'})`, vids.join(', '));
   } else report(tag, 'WARN', 'portada: no se encontró <video> (¿movimiento reducido o sin video?)');
   await p.waitForFunction(() => window.__exp.getState().heroIntro === 'done', null, { timeout: 25000 }).catch(() => {});
   await p.waitForTimeout(1800);
@@ -319,7 +324,18 @@ for (const run of runs) {
 
     // Lista de modelos de la portada: filas tocables y dentro de la pantalla.
     const rows = await p.evaluate(() => [...document.querySelectorAll('.hero-row')].map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(r.height)]; }));
-    report(tag, rows.length === 3 && rows.every((r) => r[1] <= run.h && r[2] >= 44) ? 'PASS' : 'FAIL', 'portada: lista de modelos visible y tocable', JSON.stringify({ rows, vh: run.h }));
+    report(tag, rows.length === 3 && rows.every((r) => r[2] >= 44) ? 'PASS' : 'FAIL', 'portada: lista de modelos tocable', JSON.stringify({ rows, vh: run.h }));
+    // Portada compacta: las tres casas y sus puntos dentro de la franja y de la pantalla.
+    if (!run.land && run.w <= 834) {
+      const band = await p.evaluate(() => {
+        const b = document.querySelector('.hero__media').getBoundingClientRect();
+        const dots = [...document.querySelectorAll('.street-spot__dot')].map((d) => d.getBoundingClientRect());
+        const t = document.querySelector('.hero-panel__title')?.getBoundingClientRect();
+        return { top: b.top, bottom: b.bottom, dots: dots.map((r) => [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]), titleTop: t?.top };
+      });
+      const inside = band.dots.length === 3 && band.dots.every(([x, y]) => x > 8 && x < run.w - 8 && y > band.top && y < band.bottom);
+      report(tag, inside && band.titleTop >= band.bottom - 1 ? 'PASS' : 'FAIL', 'portada compacta: las 3 casas en la franja y el título debajo', JSON.stringify(band));
+    }
 
     // Menú (hamburguesa)
     const burger = p.locator('.lnav__burger');

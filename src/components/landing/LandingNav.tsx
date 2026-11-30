@@ -148,12 +148,12 @@ export function LandingNav() {
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
           >
-            <div className="w-full">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
+            <div className="lnav-sheet__body">
+            <motion.div className="lnav-sheet__lang" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
               <LocaleSwitch variant="sheet" />
             </motion.div>
             <ul>
-              {[...SECTIONS.map((s) => ({ id: s.id, label: t.nav.sections[s.id] })), { id: 'contacto', label: t.nav.cta }].map((s, i) => (
+              {SECTIONS.map((s) => ({ id: s.id, label: t.nav.sections[s.id] })).map((s, i) => (
                 <motion.li key={s.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
                   <a href={`#${s.id}`} onClick={go(s.id)} className="font-display" autoFocus={i === 0}>
                     <span className="lnav-sheet__n">{String(i + 1).padStart(2, '0')}</span>
@@ -162,6 +162,17 @@ export function LandingNav() {
                 </motion.li>
               ))}
             </ul>
+            {/* "Agendar visita": botón principal al pie de la hoja (no un elemento más de la lista). */}
+            <motion.a
+              href="#contacto"
+              onClick={go('contacto')}
+              className="btn btn-primary btn-lg lnav-sheet__cta"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 + SECTIONS.length * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {t.nav.cta}
+            </motion.a>
             </div>
           </motion.div>
         )}

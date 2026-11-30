@@ -7,7 +7,7 @@
 // Sin video (falta, falla o movimiento reducido) se muestra la foto fija con los mismos puntos.
 import '@/styles/hero.css';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { clipOk, houseClip, preloadClip, videoSources } from '@/components/scene/clips';
+import { clipOk, COMPACT_HERO, houseClip, preloadClip, videoSources } from '@/components/scene/clips';
 import { useI18n } from '@/i18n/client';
 import { MODELS, type ModelId, unitsOfModel } from '@/lib/inventory';
 import { type RenderTime, renderTime, useExperience } from '@/lib/store';
@@ -154,24 +154,49 @@ const frameAt = (time: number, fps: number, n: number) => {
   return f < n ? f : total - f;
 };
 
-/** Caja que ocupa la imagen con object-fit: cover (para ubicar los puntos sobre las casas). */
-function useCoverBox(aspect: number) {
+/**
+ * Centro horizontal de las tres casas modelo en el cuadro (0–1). Sus puntos van de x ≈ 0.39 a
+ * 0.85 en todo el recorrido (street-hero-night.json): la franja compacta se centra aquí.
+ */
+const HOUSES_X = 0.62;
+
+/**
+ * Caja que ocupa la imagen con object-fit: cover (para ubicar los puntos sobre las casas). A
+ * pantalla completa cubre la ventana; en la portada compacta (franja 4:3 bajo el encabezado)
+ * cubre la franja, recortada solo a los lados y centrada en las tres casas.
+ */
+function useCoverBox(aspect: number, root: React.RefObject<HTMLDivElement | null>) {
   const [box, setBox] = useState({ w: 0, h: 0, x: 0, y: 0 });
   useEffect(() => {
     const update = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const el = root.current;
+      const compact = !!el && window.matchMedia(COMPACT_HERO).matches;
+      const vw = compact ? el.clientWidth : window.innerWidth;
+      const vh = compact ? el.clientHeight : window.innerHeight;
       const w = Math.max(vw, vh * aspect);
       const h = w / aspect;
-      // Parte del sobrante que se recorta a la izquierda (0.5 = centrado). En móvil se centra
-      // en las casas modelo. (El velo cinematográfico usa el mismo foco: object-position 72%.)
-      const focus = vw < 640 ? 0.72 : 0.5;
-      setBox({ w, h, x: (vw - w) * focus, y: (vh - h) / 2 });
+      let x: number;
+      if (compact) {
+        // Fracción visible del ancho; la ventana se centra en las casas sin salirse del cuadro.
+        const f = vw / w;
+        x = -Math.min(1 - f, Math.max(0, HOUSES_X - f / 2)) * w;
+      } else {
+        // Parte del sobrante que se recorta a la izquierda (0.5 = centrado). En móvil se centra
+        // en las casas modelo. (El velo cinematográfico usa el mismo foco: object-position 72%.)
+        const focus = vw < 640 ? 0.72 : 0.5;
+        x = (vw - w) * focus;
+      }
+      setBox({ w, h, x, y: (vh - h) / 2 });
     };
     update();
     window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [aspect]);
+    const ro = typeof ResizeObserver !== 'undefined' && root.current ? new ResizeObserver(update) : null;
+    if (ro && root.current) ro.observe(root.current);
+    return () => {
+      window.removeEventListener('resize', update);
+      ro?.disconnect();
+    };
+  }, [aspect, root]);
   return box;
 }
 
@@ -191,7 +216,6 @@ export function StreetHero() {
   const { t, fmt } = useI18n();
 
   const [aspect, setAspect] = useState(16 / 9);
-  const box = useCoverBox(aspect);
   const [loaded, setLoaded] = useState<Record<string, boolean>>({});
   /** Horas cuyo video ya se pidió (el otro solo se descarga si se cambia la hora). */
   const [seen, setSeen] = useState<RenderTime[]>([time]);
@@ -201,6 +225,7 @@ export function StreetHero() {
 
   const root = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
+  const box = useCoverBox(aspect, root);
   const videos = useRef<Partial<Record<RenderTime, HTMLVideoElement | null>>>({});
   const spotEls = useRef<Partial<Record<ModelId, HTMLButtonElement | null>>>({});
   const hlEls = useRef<Partial<Record<ModelId, HTMLSpanElement | null>>>({});
@@ -285,6 +310,9 @@ export function StreetHero() {
           const room = vw - sx;
           // Mientras la tarjeta está abierta (hover) no cambia de lado: saltaría bajo el cursor.
           if (!btn.classList.contains('is-active')) btn.classList.toggle('is-edge', edge ? room < 170 : room < 130);
+          // Lo mismo cerca del borde izquierdo (franja compacta): la tarjeta se abre hacia la derecha.
+          const edgeL = btn.classList.contains('is-edge-l');
+          if (!btn.classList.contains('is-active')) btn.classList.toggle('is-edge-l', edgeL ? sx < 115 : sx < 95);
           btn.dataset.placed = '';
         }
         const hl = hlEls.current[s.model];

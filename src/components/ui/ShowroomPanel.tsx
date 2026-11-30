@@ -4,7 +4,8 @@
 // cuyos filetes se dibujan de izquierda a derecha. Si la portada tiene intro aérea
 // (store.heroIntro), espera a que termine (con un tope de seguridad de 9 s).
 import { motion, type Variants } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { COMPACT_HERO } from '@/components/scene/clips';
 import { SplitText } from '@/components/landing/primitives';
 import { useI18n } from '@/i18n/client';
 import { MODEL_ORDER, MODELS, PROJECT, UNITS, unitsOfModel } from '@/lib/inventory';
@@ -28,14 +29,22 @@ const rise: Variants = {
 
 /** Red de seguridad: si la intro de la portada nunca avisa, el texto entra igual. */
 const INTRO_SAFETY_MS = 9000;
+const subscribeCompact = (cb: () => void) => {
+  const m = window.matchMedia(COMPACT_HERO);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
 function useIntroDone() {
   const intro = useExperience((s) => s.heroIntro);
+  // Portada compacta: la intro corre solo en la franja de arriba; el texto, debajo, entra ya
+  // (si esperara, la pantalla quedaría vacía bajo la franja durante la intro).
+  const compact = useSyncExternalStore(subscribeCompact, () => window.matchMedia(COMPACT_HERO).matches, () => false);
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
     const t = window.setTimeout(() => setTimedOut(true), INTRO_SAFETY_MS);
     return () => window.clearTimeout(t);
   }, []);
-  return intro === 'done' || timedOut;
+  return intro === 'done' || timedOut || compact;
 }
 
 export function ShowroomPanel() {

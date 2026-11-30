@@ -501,7 +501,7 @@
 }
 /* En el visor, en teléfonos (vertical u horizontal) el panel de la casa ya tiene "Cotizar con el
    asesor": el lanzador flotante taparía la maqueta o el panel. */
-@media (max-width: 639px), (max-height: 540px) {
+@media (max-width: 639px), (max-height: 540px), (orientation: portrait) and (max-width: 1023px) {
   :global(body[data-stage="space"]) .launcher,
   :global(body[data-stage="plan"]) .launcher { display: none; }
 }
@@ -576,3 +576,5 @@
     letter-spacing: 0;
   }
 }
+/* Con la hoja del menú abierta el lanzador no tapa su último elemento. */
+:global(body:has(#lnav-sheet)) .launcher { display: none; }

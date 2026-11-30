@@ -400,3 +400,17 @@ body[data-time="night"] {
   .street-spot__card { display: none; }
   .street-spot.is-active .street-spot__card { display: flex; }
 }
+
+/* Puntos cerca del borde izquierdo (franja compacta): la tarjeta se abre hacia la derecha. */
+.street-spot.is-edge-l { align-items: flex-start; transform: translate(-8px, -100%); }
+.street-spot.is-edge-l .street-spot__card { align-self: flex-start; margin-left: -12px; }
+/* Portada compacta (vertical, ver COMPACT_HERO): la franja es baja y la casa del fondo queda
+   cerca del borde superior; la tarjeta se abre debajo del punto y solo la del punto tocado. */
+@media (orientation: portrait) and (max-width: 834px) {
+  .street-spot { transform: translate(-50%, -8px); }
+  .street-spot.is-edge { transform: translate(calc(-100% + 8px), -8px); }
+  .street-spot.is-edge-l { transform: translate(-8px, -8px); }
+  .street-spot__dot { order: 1; }
+  .street-spot__card { order: 2; display: none; transform: translateY(-6px) scale(0.96); }
+  .street-spot.is-active .street-spot__card { display: flex; }
+}
