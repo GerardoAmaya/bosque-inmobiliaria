@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bosque Alto
 
-## Getting Started
+Sitio de venta para un residencial de casas en Santa Tecla, El Salvador. Muestra una calle fotorrealista que se mueve, maquetas 3D que se recorren espacio por espacio y un asesor con IA que calcula qué casa puedes pagar.
 
-First, run the development server:
+![Portada: intro aérea y calle en movimiento](docs/media/hero.webp)
+
+> Proyecto de portafolio. La marca, el inventario y los precios son ficticios. Español e inglés (`/es`, `/en`).
+
+## Lo destacado
+
+**De la calle a la maqueta, sin cortes.** Al tocar una casa, la cámara vuela hacia ella y el techo se levanta. El último cuadro del video coincide con la maqueta 3D, que toma el control.
+
+![Entrar a una casa](docs/media/enter-house.webp)
+
+**Dos plantas de verdad.** En la Maquilishuat, la planta alta se levanta para mostrar la baja. El plano 2D pone ambas lado a lado, con medidas.
+
+| Cambio de piso | Plano 2D con cotas |
+|---|---|
+| ![Cambio de piso](docs/media/floors.webp) | ![Plano 2D](docs/media/plan.png) |
+
+**Landing en 3D en vivo.** Las maquetas giran y se arrastran, y las 48 casas del residencial se levantan con el scroll, coloreadas según su disponibilidad.
+
+| Modelos | Disponibilidad |
+|---|---|
+| ![Modelos en 3D](docs/media/landing-models.webp) | ![Plano del residencial](docs/media/site-plan.webp) |
+
+**Asesor IA.** Claude, con herramientas deterministas, busca casas y calcula la cuota y la capacidad de compra según tu salario y tu prima. Responde en el idioma del sitio.
+
+![Celular](docs/media/mobile.png)
+
+## Cómo está hecho
+
+- **Next.js 16** (App Router, i18n con `proxy.ts`) + TypeScript + Tailwind v4.
+- **Escena 3D:** three.js + React Three Fiber + drei. Las maquetas se preparan y sus shaders se compilan antes del click, así la entrada no se traba.
+- **Animación:** GSAP, Lenis y Motion. **Estado:** zustand.
+- **Renders:** Blender 5 (Cycles) por script. La calle, la intro, los vuelos y las fotos salen de `scripts/render/street.py` y se codifican con ffmpeg en tres resoluciones (retina, normal y móvil).
+- **Asesor:** `@anthropic-ai/sdk` con streaming SSE y tool use. Tiene límite de uso, verificación de origen y topes de tamaño; ver [SECURITY.md](SECURITY.md).
+
+## Correrlo
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env   # ANTHROPIC_API_KEY para el asesor
+pnpm dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Comando | Para qué |
+|---|---|
+| `pnpm qa:regressions` | Pruebas de punta a punta en Chrome: transiciones, dos plantas, idioma |
+| `pnpm qa:mobile` | Validación en celulares y tablet |
+| `./scripts/render/all.sh` y `pnpm render:encode` | Regenerar los renders y videos (requiere Blender; tarda horas) |
+| `pnpm qa:readme-media` | Regenerar las imágenes de este README |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Las maquetas son de su autor (CC BY) y el resto de recursos son CC0 (Poly Haven); ver `/es/creditos`.
