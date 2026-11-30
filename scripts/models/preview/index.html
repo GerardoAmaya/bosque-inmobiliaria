@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#d9d4cc}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+// Vista previa de un GLB crudo para elegir modelos (uso: scripts/models/preview/shoot.mjs).
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const p = new URLSearchParams(location.search);
+const file = p.get('f'), view = p.get('v') || 'iso';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(800, 560); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#d9d4cc');
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture;
+scene.add(new THREE.HemisphereLight('#fff', '#888', 1.2));
+const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(5, 10, 7); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(40, 800 / 560, 0.05, 1e7);
+new GLTFLoader().load(file.startsWith('/') ? file : '/assets/models/raw/' + file, (g) => {
+  const m = g.scene; scene.add(m);
+  const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z);
+  if (view === 'top') {
+    // Ortográfica cenital con cuadrícula de 1 m (líneas gruesas cada 5 m) para leer coordenadas.
+    const pad = 0.5 * Number(p.get('s') || 1), w = size.x + pad * 2, h = size.z + pad * 2;
+    r.setSize(1200, Math.round(1200 * h / w));
+    const ortho = new THREE.OrthographicCamera(box.min.x - pad, box.max.x + pad, -(box.min.z - pad), -(box.max.z + pad), 0.1, 1e8);
+    ortho.position.set(0, box.max.y * 2 + 10, 0); ortho.up.set(0, 0, -1); ortho.lookAt(0, 0, 0);
+    ortho.left = box.min.x - pad; ortho.right = box.max.x + pad; ortho.top = -(box.min.z - pad); ortho.bottom = -(box.max.z + pad);
+    ortho.updateProjectionMatrix();
+    const mat = (c, o) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, depthTest: false });
+    const step = Number(p.get('s') || 1);
+    for (let x = Math.ceil(box.min.x / step) * step; x <= box.max.x; x += step) {
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, box.max.y + 1, box.min.z), new THREE.Vector3(x, box.max.y + 1, box.max.z)]);
+      scene.add(new THREE.Line(g, Math.round(x / step) % 5 === 0 ? mat('#e00', 0.9) : mat('#06f', 0.35)));
+    }
+    for (let z = Math.ceil(box.min.z / step) * step; z <= box.max.z; z += step) {
+      const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(box.min.x, box.max.y + 1, z), new THREE.Vector3(box.max.x, box.max.y + 1, z)]);
+      scene.add(new THREE.Line(g, Math.round(z / step) % 5 === 0 ? mat('#e00', 0.9) : mat('#06f', 0.35)));
+    }
+    document.title = `x ${box.min.x.toFixed(2)}..${box.max.x.toFixed(2)} z ${box.min.z.toFixed(2)}..${box.max.z.toFixed(2)}`;
+    r.render(scene, ortho); window.done = true; return;
+  }
+  if (view === 'eye') {
+    cam.fov = 70; cam.updateProjectionMatrix();
+    cam.position.set(c.x + size.x * 0.25, box.min.y + size.y * 0.6, c.z + size.z * 0.25);
+    cam.lookAt(c.x - size.x * 0.3, box.min.y + size.y * 0.55, c.z - size.z * 0.3);
+  } else {
+    const k = Number(p.get('k') || 0.9); cam.position.set(c.x + d * k * 0.5, c.y + d * k, c.z + d * k * 0.7);
+    cam.lookAt(c);
+  }
+  r.render(scene, cam); window.done = true;
+}, undefined, (e) => { document.title = 'ERR ' + e; window.done = true; });
+</script>
+</body>
+</html>

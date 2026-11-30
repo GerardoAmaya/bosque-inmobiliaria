@@ -1,0 +1,274 @@
+{
+  "models": {
+    "dollhouse-a": {
+      "slug": "dollhouse-a",
+      "role": "Maqueta del apartamento (opción 1)",
+      "title": "apartment floor plan",
+      "url": "https://sketchfab.com/3d-models/apartment-floor-plan-2e85bf66e2dd4d48b683d6843e040a2b",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 133767,
+      "rawBytes": 9177876
+    },
+    "dollhouse-floor": {
+      "slug": "dollhouse-floor",
+      "role": "Planta con varios apartamentos (opción 2)",
+      "title": "Apartment Floor Plan",
+      "url": "https://sketchfab.com/3d-models/apartment-floor-plan-f26d324342a04991878261f334c6349a",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 111601,
+      "rawBytes": 8565020
+    },
+    "tower-slim": {
+      "slug": "tower-slim",
+      "role": "Torre (opción 1)",
+      "title": "Hi rise apartment building",
+      "url": "https://sketchfab.com/3d-models/hi-rise-apartment-building-f8c0a550cd1e441f85b46caeba6632f3",
+      "author": "aitortilla01",
+      "authorUrl": "https://sketchfab.com/aitortilla01",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 3650,
+      "rawBytes": 1298600
+    },
+    "tower-modern": {
+      "slug": "tower-modern",
+      "role": "Torre (opción 2)",
+      "title": "MODERN BUILDING 002",
+      "url": "https://sketchfab.com/3d-models/modern-building-002-7cd50fe9c4544c8d8dba573f597f95a6",
+      "author": "Metaroy",
+      "authorUrl": "https://sketchfab.com/Metaroy",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 319714,
+      "rawBytes": 23938548
+    },
+    "interior-modern": {
+      "slug": "interior-modern",
+      "role": "Recorrido interior (opción 1)",
+      "title": "Modern apartment interior",
+      "url": "https://sketchfab.com/3d-models/modern-apartment-interior-400c9069181a4342a7142433dfa3466e",
+      "author": "Katydid",
+      "authorUrl": "https://sketchfab.com/Katydid.",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 60084,
+      "rawBytes": 10063128
+    },
+    "interior-loft": {
+      "slug": "interior-loft",
+      "role": "Recorrido interior VR horneado (opción 2)",
+      "title": "VR apartment loft interior | baked",
+      "url": "https://sketchfab.com/3d-models/vr-apartment-loft-interior-baked-54bc929a26094b6cb36f977903fbcd97",
+      "author": "ChristyHsu",
+      "authorUrl": "https://sketchfab.com/ida61xq",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 98327,
+      "rawBytes": 13280016
+    },
+    "character": {
+      "slug": "character",
+      "role": "Personaje para caminar en tercera persona",
+      "title": "Business Man - Low Polygon game character",
+      "url": "https://sketchfab.com/3d-models/business-man-low-polygon-game-character-b6f6740f883b4749abac47af0045a9dd",
+      "author": "manoeldarochadeoliveira",
+      "authorUrl": "https://sketchfab.com/manoeldarochadeoliveira",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 4574,
+      "rawBytes": 6264280
+    },
+    "city": {
+      "slug": "city",
+      "role": "Ciudad alrededor (vista desde el balcón, opción 1)",
+      "title": "City",
+      "url": "https://sketchfab.com/3d-models/city-1f50f0d6ec5a493d8e91d7db1106b324",
+      "author": "SpatialNeglect",
+      "authorUrl": "https://sketchfab.com/jeandiz",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 80408,
+      "rawBytes": 15236484
+    },
+    "city-chicago": {
+      "slug": "city-chicago",
+      "role": "Ciudad alrededor (opción 2)",
+      "title": "Realistic chicago buildings",
+      "url": "https://sketchfab.com/3d-models/realistic-chicago-buildings-c4a3993ef1e84e6d9d5a15c78da88aae",
+      "author": "99.Miles",
+      "authorUrl": "https://sketchfab.com/99.Miles",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 11643,
+      "rawBytes": 3136772
+    },
+    "floorplate": {
+      "slug": "floorplate",
+      "role": "Planta de piso con 4 apartamentos",
+      "title": "Sanzio Predio Humanizada",
+      "url": "https://sketchfab.com/3d-models/sanzio-predio-humanizada-80edf80a50e249a2a009e34af0ea94da",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 176698,
+      "rawBytes": 14984948
+    },
+    "amenity-gym": {
+      "slug": "amenity-gym",
+      "role": "Amenidad: gimnasio",
+      "title": "Modular Gym",
+      "url": "https://sketchfab.com/3d-models/modular-gym-86e8cc43d76c44e3925e625fdab155f3",
+      "author": "Kristen Brown",
+      "authorUrl": "https://sketchfab.com/kristnbrown",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 167526,
+      "rawBytes": 28915368
+    },
+    "amenity-pool": {
+      "slug": "amenity-pool",
+      "role": "Amenidad: piscina rooftop con bar",
+      "title": "Piscina aquecida com bar molhado",
+      "url": "https://sketchfab.com/3d-models/piscina-aquecida-com-bar-molhado-3a0353788da64b839db1e187dcbaac0b",
+      "author": "João Marcello Morais",
+      "authorUrl": "https://sketchfab.com/joaomarcellomorais",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 467638,
+      "rawBytes": 35380128
+    },
+    "amenity-meeting": {
+      "slug": "amenity-meeting",
+      "role": "Amenidad: sala de reuniones",
+      "title": "Conference room - 3D",
+      "url": "https://sketchfab.com/3d-models/conference-room-3d-bdaa8e9990884bba9a0b0a9479e83612",
+      "author": "astroboy73",
+      "authorUrl": "https://sketchfab.com/vijibalaji2003",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 122592,
+      "rawBytes": 12069264
+    },
+    "amenity-lounge": {
+      "slug": "amenity-lounge",
+      "role": "Amenidad: salón social / café",
+      "title": "Luiz IEDA - Salao Cafe",
+      "url": "https://sketchfab.com/3d-models/luiz-ieda-salao-cafe-f938dc27646f4cfea40fc6f3c31d5524",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 227281,
+      "rawBytes": 16888368
+    },
+    "amenity-lobby": {
+      "slug": "amenity-lobby",
+      "role": "Amenidad: lobby / recepción",
+      "title": "Luiz IEDA - Recepcao",
+      "url": "https://sketchfab.com/3d-models/luiz-ieda-recepcao-d28ffb65c0be48e2b1821e649be0984e",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 45610,
+      "rawBytes": 5280340
+    },
+    "apt-open": {
+      "slug": "apt-open",
+      "role": "Tipología Estudio / planta abierta",
+      "title": "Apartamento",
+      "url": "https://sketchfab.com/3d-models/apartamento-77e965e2d3244bd58c476ca96baf387e",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 310077,
+      "rawBytes": 25301760
+    },
+    "apt-duplex": {
+      "slug": "apt-duplex",
+      "role": "Tipología Loft dúplex",
+      "title": "Duplex",
+      "url": "https://sketchfab.com/3d-models/duplex-70ab4f4164b54afbad87f174f8b285c1",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 8051,
+      "rawBytes": 1245720
+    },
+    "apt-compact": {
+      "slug": "apt-compact",
+      "role": "Tipología compacta (candidata)",
+      "title": "Antonio Mascarenha",
+      "url": "https://sketchfab.com/3d-models/antonio-mascarenha-a5f1d9492e204474a55c520f94f89be4",
+      "author": "SrMonteiro",
+      "authorUrl": "https://sketchfab.com/crispimrafael",
+      "license": {
+        "slug": "by",
+        "name": "CC Attribution",
+        "url": "http://creativecommons.org/licenses/by/4.0/"
+      },
+      "faces": 35591,
+      "rawBytes": 2560176
+    }
+  }
+}
