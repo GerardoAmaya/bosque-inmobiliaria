@@ -2,6 +2,8 @@
 
 Sitio de venta para un residencial de casas en Santa Tecla, El Salvador. Muestra una calle fotorrealista que se mueve, maquetas 3D que se recorren espacio por espacio y un asesor con IA que calcula qué casa puedes pagar.
 
+**[Ver el sitio →](https://bosque-inmobiliaria.vercel.app)**
+
 ![Portada: intro aérea y calle en movimiento](docs/media/hero.webp)
 
 > Proyecto de portafolio. La marca, el inventario y los precios son ficticios. Español e inglés (`/es`, `/en`).
@@ -26,14 +28,16 @@ Sitio de venta para un residencial de casas en Santa Tecla, El Salvador. Muestra
 
 **Asesor IA.** Claude, con herramientas deterministas, busca casas y calcula la cuota y la capacidad de compra según tu salario y tu prima. Responde en el idioma del sitio.
 
-![Celular](docs/media/mobile.png)
+**Pensado también para celular.** La calle se muestra en una banda con las tres casas tocables, el vuelo de entrada tiene su propio video vertical y el visor usa una hoja deslizable para que la maqueta ocupe la pantalla. Los videos y maquetas se descargan por etapas para no trabarse con datos móviles.
+
+![Celular: portada, visor y modelos](docs/media/mobile.png)
 
 ## Cómo está hecho
 
 - **Next.js 16** (App Router, i18n con `proxy.ts`) + TypeScript + Tailwind v4.
 - **Escena 3D:** three.js + React Three Fiber + drei. Las maquetas se preparan y sus shaders se compilan antes del click, así la entrada no se traba.
 - **Animación:** GSAP, Lenis y Motion. **Estado:** zustand.
-- **Renders:** Blender 5 (Cycles) por script. La calle, la intro, los vuelos y las fotos salen de `scripts/render/street.py` y se codifican con ffmpeg en tres resoluciones (retina, normal y móvil).
+- **Renders:** Blender 5 (Cycles) por script. La calle, la intro, los vuelos (horizontales y verticales para celular) y las fotos salen de `scripts/render/street.py` y se codifican con ffmpeg en varias resoluciones según la pantalla.
 - **Asesor:** `@anthropic-ai/sdk` con streaming SSE y tool use. Tiene límite de uso, verificación de origen y topes de tamaño; ver [SECURITY.md](SECURITY.md).
 
 ## Correrlo
